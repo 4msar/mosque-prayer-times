@@ -33,7 +33,7 @@ interface SelectedMosque {
   longitude?: number;
 }
 
-export const WebMaps = () => {
+export const GoogleMaps = () => {
   const mapLib = useMapsLibrary('maps');
   const map = useMap();
   const [selectedMosque, setSelectedMosque] = useState<SelectedMosque | null>(null);

@@ -158,7 +158,7 @@ export const WebMaps = () => {
         }}
         defaultZoom={16}
         onClick={handleMapClick}
-        mapId={'8883d749fdf0e73d'}
+        mapId={'7248a51b7cb0dccf28b0a94b'}
         colorScheme={darkMode ? 'DARK' : 'LIGHT'}
         className="flex-1 h-full w-full"
       >

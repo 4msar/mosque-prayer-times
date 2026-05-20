@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ALADHAN_METHODS, ALADHAN_SCHOOLS } from '@/services/aladhan';
 import { useSettingsStore } from '@/store/settings-store';
 import { Close as DialogClose } from '@radix-ui/react-dialog';
-import { ArrowUpDown, Clock, MapPin, Settings2, Star } from 'lucide-react';
+import { ArrowUpDown, Clock, Layers, MapPin, Settings2, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const RADIUS_OPTIONS = [100, 500, 1000, 2000];
@@ -36,6 +36,8 @@ export function SettingsDialog() {
     setLocationFromMap,
     aladhan,
     setAladhan,
+    mapProvider,
+    setMapProvider,
   } = useSettingsStore();
 
   return (
@@ -82,6 +84,47 @@ export function SettingsDialog() {
                 <p className="text-xs text-muted-foreground">Switch between light and dark theme</p>
               </div>
               <Switch id="dark-mode" checked={darkMode} onCheckedChange={setDarkMode} className="shrink-0" />
+            </div>
+
+            <div className="border-t" />
+
+            {/* Map Provider */}
+            <div className="space-y-3">
+              <div>
+                <Label className="text-sm font-medium flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5" />
+                  Map Provider
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Choose between Google Maps or OpenStreetMap
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMapProvider('google')}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+                    mapProvider === 'google'
+                      ? 'border-green-600 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300'
+                      : 'border-border hover:bg-muted/50'
+                  }`}
+                >
+                  <span className="text-base">🗺️</span>
+                  <span className="text-xs">Google Maps</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMapProvider('openlayers')}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+                    mapProvider === 'openlayers'
+                      ? 'border-green-600 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300'
+                      : 'border-border hover:bg-muted/50'
+                  }`}
+                >
+                  <span className="text-base">🌍</span>
+                  <span className="text-xs">OpenStreetMap</span>
+                </button>
+              </div>
             </div>
 
             <div className="border-t" />

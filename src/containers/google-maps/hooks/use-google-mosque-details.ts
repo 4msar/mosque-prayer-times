@@ -24,7 +24,7 @@ const getMosqueDetails = async (placesLib: google.maps.PlacesLibrary, placeId: s
   return place.place;
 };
 
-export const useMosqueDetails = (placeId: string | null) => {
+export const useGoogleMosqueDetails = (placeId: string | null) => {
   const placesLib = useMapsLibrary('places');
 
   const [data, setData] = useState<google.maps.places.Place | null>(null);

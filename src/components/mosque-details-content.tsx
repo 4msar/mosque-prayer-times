@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useAladhanPrayerTimes } from '@/hooks/use-aladhan-prayer-times';
-import { useMosqueDetails } from '@/hooks/use-mosque-details';
+import { useGoogleMosqueDetails as useMosqueDetails } from '@/containers/google-maps';
 import { usePrayerDetails } from '@/hooks/use-prayer-details';
 import { defaultPrayerTimes } from '@/services/helpers';
 import { useSettingsStore } from '@/store/settings-store';

@@ -7,16 +7,17 @@ import {
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useGetLocation, type Location } from '@/hooks/use-location';
-import { useGetNearByPlaces } from '@/hooks/use-nearby-places';
+import { useGetLocation } from '@/hooks/use-location';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useSettingsStore } from '@/store/settings-store';
+import { useMosquesStore } from '@/store/mosques-store';
 import { FloatingButton } from '@/components/floating-button';
 import { MosqueDetailsOverlay } from '@/components/mosque-details-overlay';
 import { WifiOff } from 'lucide-react';
-import { useMosqueDetails } from '@/hooks/use-mosque-details';
+import { useGoogleNearbyPlaces } from './hooks/use-google-nearby-places';
+import { useGoogleMosqueDetails } from './hooks/use-google-mosque-details';
 
 const markerImage = '/marker.png';
 
@@ -25,30 +26,27 @@ const defaultLocation = {
   longitude: 90.3751423,
 };
 
-interface SelectedMosque {
-  placeId: string;
-  name?: string;
-  address?: string;
-  latitude?: number;
-  longitude?: number;
-}
-
-export const GoogleMaps = () => {
+export const GoogleMapsContainer = () => {
   const mapLib = useMapsLibrary('maps');
   const map = useMap();
-  const [selectedMosque, setSelectedMosque] = useState<SelectedMosque | null>(null);
-  const [overlayOpen, setOverlayOpen] = useState(false);
-  const { chooseLocationFromMap, setLocationFromMap } = useSettingsStore();
+  const { chooseLocationFromMap, setLocationFromMap, radius, rankPreference, darkMode } =
+    useSettingsStore();
+  const {
+    currentLocation,
+    setCurrentLocation,
+    selectedMosque,
+    setSelectedMosque,
+    nearbyMosques,
+  } = useMosquesStore();
   const isOnline = useOnlineStatus();
   const [searchParams] = useSearchParams();
   const highlightedPlaceId = searchParams.get('placeId');
 
   const { location: geoLocation, getLocation } = useGetLocation();
-  const [currentLocation, setCurrentLocation] = useState<Location | null>(geoLocation ?? null);
 
-  const { data: mosqueDetails } = useMosqueDetails(highlightedPlaceId);
+  const { data: highlightedMosqueDetails } = useGoogleMosqueDetails(highlightedPlaceId);
 
-  const { radius, rankPreference, darkMode } = useSettingsStore();
+  useGoogleNearbyPlaces(currentLocation, radius, rankPreference);
 
   const center = useMemo(() => {
     if (!currentLocation || !mapLib)
@@ -60,20 +58,17 @@ export const GoogleMaps = () => {
     return new google.maps.LatLng(currentLocation.latitude, currentLocation.longitude);
   }, [currentLocation, mapLib]);
 
-  const mosques = useGetNearByPlaces(currentLocation ?? null, radius, rankPreference);
-
   const handleMapClick = (event: MapMouseEvent) => {
     if (!event.detail.latLng) return;
-    // Close overlay when clicking map background
+
     if (!event.detail.placeId) {
-      setOverlayOpen(false);
+      setSelectedMosque(null);
 
       if (chooseLocationFromMap) {
         setCurrentLocation({
           latitude: event.detail.latLng.lat,
           longitude: event.detail.latLng.lng,
         });
-
         setLocationFromMap(false);
       }
 
@@ -81,15 +76,16 @@ export const GoogleMaps = () => {
     }
   };
 
-  const handleMosqueClick = (mosque: google.maps.places.Place) => {
+  const handleMosqueClick = (mosque: NormalizedMosqueClickEvent) => {
     setSelectedMosque({
-      placeId: mosque.id,
-      name: mosque.displayName ?? undefined,
-      address: mosque.formattedAddress ?? undefined,
-      latitude: mosque.location?.lat(),
-      longitude: mosque.location?.lng(),
+      id: mosque.id,
+      source: 'google',
+      name: mosque.name,
+      address: mosque.address,
+      lat: mosque.lat,
+      lng: mosque.lng,
+      googlePlaceId: mosque.id,
     });
-    setOverlayOpen(true);
   };
 
   const handleLocateMe = useCallback(() => {
@@ -97,7 +93,6 @@ export const GoogleMaps = () => {
     if (!geoLocation) return;
 
     setCurrentLocation(geoLocation);
-
     setLocationFromMap(false);
 
     searchParams.delete('placeId');
@@ -107,13 +102,13 @@ export const GoogleMaps = () => {
       lat: geoLocation.latitude,
       lng: geoLocation.longitude,
     });
-  }, [geoLocation, map, searchParams, setLocationFromMap, getLocation]);
+  }, [geoLocation, map, searchParams, setLocationFromMap, getLocation, setCurrentLocation]);
 
   useEffect(() => {
     if (geoLocation) {
       setCurrentLocation(geoLocation);
     }
-  }, [geoLocation]);
+  }, [geoLocation, setCurrentLocation]);
 
   useEffect(() => {
     if (currentLocation) {
@@ -122,19 +117,18 @@ export const GoogleMaps = () => {
         lng: currentLocation.longitude,
       });
     }
-  }, [currentLocation, geoLocation, map]);
+  }, [currentLocation, map]);
 
   useEffect(() => {
-    if (!highlightedPlaceId || !mosqueDetails?.location || !map) return;
+    if (!highlightedPlaceId || !highlightedMosqueDetails?.location || !map) return;
 
-    setCurrentLocation({
-      latitude: mosqueDetails?.location?.lat(),
-      longitude: mosqueDetails?.location?.lng(),
-    });
+    const lat = highlightedMosqueDetails.location.lat();
+    const lng = highlightedMosqueDetails.location.lng();
 
-    map.setCenter({ lat: mosqueDetails?.location?.lat(), lng: mosqueDetails?.location?.lng() });
+    setCurrentLocation({ latitude: lat, longitude: lng });
+    map.setCenter({ lat, lng });
     map.setZoom(18);
-  }, [highlightedPlaceId, mosqueDetails?.location, map]);
+  }, [highlightedPlaceId, highlightedMosqueDetails?.location, map, setCurrentLocation]);
 
   if (!isOnline) {
     return (
@@ -170,14 +164,22 @@ export const GoogleMaps = () => {
           </AdvancedMarker>
         )}
 
-        {mosques.map((item) => {
-          const isHighlighted = item.id === highlightedPlaceId;
+        {nearbyMosques.map((mosque) => {
+          const isHighlighted = mosque.googlePlaceId === highlightedPlaceId;
           return (
             <AdvancedMarker
-              key={item.id}
-              title={item.displayName ?? undefined}
-              position={item.location}
-              onClick={() => handleMosqueClick(item)}
+              key={mosque.id}
+              title={mosque.name}
+              position={{ lat: mosque.lat, lng: mosque.lng }}
+              onClick={() =>
+                handleMosqueClick({
+                  id: mosque.id,
+                  name: mosque.name,
+                  address: mosque.address,
+                  lat: mosque.lat,
+                  lng: mosque.lng,
+                })
+              }
             >
               <div className="relative flex items-center justify-center">
                 {isHighlighted && (
@@ -190,7 +192,7 @@ export const GoogleMaps = () => {
                   src={markerImage}
                   width={40}
                   height={40}
-                  alt={item.displayName ?? 'mosque'}
+                  alt={mosque.name ?? 'mosque'}
                   className="relative z-10"
                 />
               </div>
@@ -207,17 +209,25 @@ export const GoogleMaps = () => {
 
       <FloatingButton onClick={handleLocateMe} />
 
-      {selectedMosque && (
+      {selectedMosque?.googlePlaceId && (
         <MosqueDetailsOverlay
-          open={overlayOpen}
-          onOpenChange={setOverlayOpen}
-          placeId={selectedMosque.placeId}
+          open={!!selectedMosque}
+          onOpenChange={(open) => !open && setSelectedMosque(null)}
+          placeId={selectedMosque.googlePlaceId}
           initialName={selectedMosque.name}
           initialAddress={selectedMosque.address}
-          initialLatitude={selectedMosque.latitude}
-          initialLongitude={selectedMosque.longitude}
+          initialLatitude={selectedMosque.lat}
+          initialLongitude={selectedMosque.lng}
         />
       )}
     </>
   );
 };
+
+interface NormalizedMosqueClickEvent {
+  id: string;
+  name?: string;
+  address?: string;
+  lat: number;
+  lng: number;
+}

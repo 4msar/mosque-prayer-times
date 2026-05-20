@@ -9,6 +9,7 @@ export interface BookmarkedMosque {
 }
 
 export type RankPreference = 'DISTANCE' | 'POPULARITY';
+export type MapProvider = 'google' | 'openlayers';
 
 interface SettingsState {
   radius: number;
@@ -17,6 +18,7 @@ interface SettingsState {
   bookmarks: BookmarkedMosque[];
   chooseLocationFromMap: boolean;
   aladhan: AladhanSettings;
+  mapProvider: MapProvider;
   setRadius: (radius: number) => void;
   setRankPreference: (pref: RankPreference) => void;
   setDarkMode: (dark: boolean) => void;
@@ -25,6 +27,7 @@ interface SettingsState {
   isBookmarked: (placeId: string) => boolean;
   setLocationFromMap: (chooseLocationFromMap: boolean) => void;
   setAladhan: (settings: Partial<AladhanSettings>) => void;
+  setMapProvider: (provider: MapProvider) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -36,6 +39,7 @@ export const useSettingsStore = create<SettingsState>()(
       bookmarks: [],
       chooseLocationFromMap: false,
       aladhan: DEFAULT_ALADHAN_SETTINGS,
+      mapProvider: 'google' as MapProvider,
 
       setRadius: (radius) => set({ radius }),
       setRankPreference: (rankPreference) => set({ rankPreference }),
@@ -58,6 +62,7 @@ export const useSettingsStore = create<SettingsState>()(
       setLocationFromMap: (chooseLocationFromMap) => set({ chooseLocationFromMap }),
       setAladhan: (settings) =>
         set((state) => ({ aladhan: { ...state.aladhan, ...settings } })),
+      setMapProvider: (mapProvider) => set({ mapProvider }),
     }),
     {
       name: 'mpt-settings',

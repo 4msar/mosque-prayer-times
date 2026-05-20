@@ -1,5 +1,19 @@
 import { Timestamp } from 'firebase/firestore';
 
+export interface NormalizedMosque {
+  id: string;
+  source: 'google' | 'osm';
+  name?: string;
+  address?: string;
+  lat: number;
+  lng: number;
+  rating?: number;
+  userRatingCount?: number;
+  phone?: string;
+  googleMapsUri?: string;
+  googlePlaceId?: string;
+}
+
 export type RootStackParamList = {
   Home: undefined;
   MosqueDetails: {

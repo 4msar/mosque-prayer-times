@@ -1,9 +1,11 @@
 import { useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { type RankPreference } from '@/store/settings-store';
-import { type Location } from './use-location';
+import { type Location } from '@/hooks/use-location';
+import { useMosquesStore } from '@/store/mosques-store';
+import type { NormalizedMosque } from '@/types';
 
-export const useGetNearByPlaces = (
+export const useGoogleNearbyPlaces = (
   location: Location | null,
   radius = 500,
   rankPreference: RankPreference = 'DISTANCE'
@@ -11,8 +13,7 @@ export const useGetNearByPlaces = (
   const placesLib = useMapsLibrary('places');
   useMapsLibrary('maps');
   const map = useMap();
-
-  const [results, setResults] = useState<google.maps.places.Place[]>([]);
+  const { setNearbyMosques } = useMosquesStore();
 
   const findMosques = useCallback(() => {
     if (!map || !placesLib || !location) return;
@@ -48,18 +49,30 @@ export const useGetNearByPlaces = (
       (response: { places: google.maps.places.Place[] }) => {
         if (!response.places) return;
 
-        setResults(
-          response.places.filter(
-            (place: google.maps.places.Place) => place.businessStatus === 'OPERATIONAL'
-          )
+        const operational = response.places.filter(
+          (place: google.maps.places.Place) => place.businessStatus === 'OPERATIONAL'
         );
+
+        const normalized: NormalizedMosque[] = operational.map((place) => ({
+          id: place.id,
+          source: 'google' as const,
+          name: place.displayName ?? undefined,
+          address: place.formattedAddress ?? undefined,
+          lat: place.location?.lat() ?? 0,
+          lng: place.location?.lng() ?? 0,
+          rating: place.rating ?? undefined,
+          userRatingCount: place.userRatingCount ?? undefined,
+          phone: place.nationalPhoneNumber ?? undefined,
+          googleMapsUri: place.googleMapsURI ?? undefined,
+          googlePlaceId: place.id,
+        }));
+
+        setNearbyMosques(normalized);
       }
     );
-  }, [map, placesLib, location, radius, rankPreference]);
+  }, [map, placesLib, location, radius, rankPreference, setNearbyMosques]);
 
   useEffect(() => {
     findMosques();
   }, [location, radius, findMosques]);
-
-  return results;
 };

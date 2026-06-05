@@ -1,8 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { MosqueDetailsContentProps } from '@/types';
+import type { MosqueDetailsContentProps, PlaceDetailsResult } from '@/types';
 import { useSettingsStore } from '@/store/settings-store';
-import dayjs from '@/lib/dayjs';
 import { Bookmark, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -10,13 +9,14 @@ export const MosqueHeaderBanner = ({
   mosqueDetails,
   initialDetails,
 }: {
-  mosqueDetails: google.maps.places.Place;
+  mosqueDetails: PlaceDetailsResult;
   initialDetails: Partial<MosqueDetailsContentProps>;
 }) => {
   const { addBookmark, removeBookmark, isBookmarked } = useSettingsStore();
-  const mosqueName = mosqueDetails.displayName ?? initialDetails.initialName;
-  const mosqueAddress = mosqueDetails.formattedAddress ?? initialDetails.initialAddress;
-  const placeId = mosqueDetails.id;
+  const mosqueName = mosqueDetails.name ?? initialDetails.initialName;
+  const mosqueAddress =
+    mosqueDetails.formatted_address ?? mosqueDetails.vicinity ?? initialDetails.initialAddress;
+  const placeId = mosqueDetails.place_id;
   const bookmarked = isBookmarked(placeId);
 
   const handleBookmark = () => {
@@ -30,14 +30,12 @@ export const MosqueHeaderBanner = ({
       });
     }
   };
-  const openNow =
-    mosqueDetails.currentOpeningHours?.periods.some(
-      (period) => period.open.day === dayjs().day()
-    ) ?? false;
+  const openNow = mosqueDetails.opening_hours?.open_now ?? undefined;
   const rating = mosqueDetails.rating ?? undefined;
-  const totalRatings = mosqueDetails.userRatingCount ?? undefined;
-  const mapsUrl = mosqueDetails.googleMapsURI ?? undefined;
-  const phone = mosqueDetails.nationalPhoneNumber ?? undefined;
+  const totalRatings = mosqueDetails.user_ratings_total ?? undefined;
+  const mapsUrl = mosqueDetails.url ?? undefined;
+  const phone =
+    mosqueDetails.formatted_phone_number ?? mosqueDetails.international_phone_number ?? undefined;
 
   return (
     <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-green-600 to-green-800 px-5 py-5 text-white">
@@ -94,7 +92,6 @@ export const MosqueHeaderBanner = ({
         </div>
       </div>
 
-      {/* Action buttons */}
       <div className="relative mt-4 flex gap-2">
         {mapsUrl && (
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer">

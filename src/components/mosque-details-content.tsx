@@ -28,8 +28,8 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
 
   const mosqueCoords = mosqueDetails
     ? {
-        latitude: mosqueDetails.location?.lat() ?? 0,
-        longitude: mosqueDetails.location?.lng() ?? 0,
+        latitude: mosqueDetails.geometry.location.lat,
+        longitude: mosqueDetails.geometry.location.lng,
       }
     : undefined;
 
@@ -49,10 +49,10 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
     mutate(
       (current) => ({
         ...(current ?? {
-          name: mosqueDetails?.displayName ?? '',
-          address: mosqueDetails?.formattedAddress ?? '',
-          latitude: mosqueDetails?.location?.lat() ?? 0,
-          longitude: mosqueDetails?.location?.lng() ?? 0,
+          name: mosqueDetails?.name ?? '',
+          address: mosqueDetails?.formatted_address ?? mosqueDetails?.vicinity ?? '',
+          latitude: mosqueDetails?.geometry.location.lat ?? 0,
+          longitude: mosqueDetails?.geometry.location.lng ?? 0,
         }),
         prayerTimes: updatedTimes,
         lastUpdated: Timestamp.fromDate(lastUpdated),
@@ -112,10 +112,8 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           )}
         </div>
 
-        {/* Has prayer times from Firebase and not editing */}
         {prayerDetails && !isEditing && <PrayerTimesDisplay prayerTimes={prayerTimes} />}
 
-        {/* AlAdhan fallback when no Firebase prayer times */}
         {showAladhan && (
           <>
             <PrayerTimesDisplay prayerTimes={aladhanTimes} />
@@ -133,7 +131,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           </>
         )}
 
-        {/* No Firebase prayer times and AlAdhan disabled — show form */}
         {mosqueDetails && !prayerDetails && !isEditing && !aladhan.enabled && (
           <>
             <p className="text-sm text-center mb-4 border p-4 rounded-lg text-yellow-700 bg-yellow-50">
@@ -150,7 +147,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           </>
         )}
 
-        {/* AlAdhan enabled but couldn't fetch */}
         {mosqueDetails && !prayerDetails && !isEditing && aladhan.enabled && !aladhanTimes && (
           <>
             <p className="text-sm text-center mb-4 border p-4 rounded-lg text-yellow-700 bg-yellow-50">
@@ -167,7 +163,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           </>
         )}
 
-        {/* Editing existing prayer times */}
         {mosqueDetails && isEditing && (
           <PrayerTimesForm
             mosqueDetails={mosqueDetails}
@@ -179,7 +174,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           />
         )}
 
-        {/* No mosque details at all */}
         {!mosqueDetails && !prayerDetails && (
           <div className="flex min-h-[260px] items-center justify-center">
             <p className="text-sm text-muted-foreground">{t('mosqueDetails.noTimesAvailable')}</p>

@@ -18,6 +18,7 @@ import { MosqueDetailsOverlay } from '@/components/mosque-details-overlay';
 import { WifiOff } from 'lucide-react';
 import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { useTranslation } from 'react-i18next';
+import type { NearbySearchResult } from '@/types';
 
 const markerImage = '/marker.png';
 
@@ -66,7 +67,6 @@ export const WebMaps = () => {
 
   const handleMapClick = (event: MapMouseEvent) => {
     if (!event.detail.latLng) return;
-    // Close overlay when clicking map background
     if (!event.detail.placeId) {
       setOverlayOpen(false);
 
@@ -83,13 +83,13 @@ export const WebMaps = () => {
     }
   };
 
-  const handleMosqueClick = (mosque: google.maps.places.Place) => {
+  const handleMosqueClick = (mosque: NearbySearchResult) => {
     setSelectedMosque({
-      placeId: mosque.id,
-      name: mosque.displayName ?? undefined,
-      address: mosque.formattedAddress ?? undefined,
-      latitude: mosque.location?.lat(),
-      longitude: mosque.location?.lng(),
+      placeId: mosque.place_id,
+      name: mosque.name ?? undefined,
+      address: mosque.vicinity ?? mosque.formatted_address ?? undefined,
+      latitude: mosque.geometry.location.lat,
+      longitude: mosque.geometry.location.lng,
     });
     setOverlayOpen(true);
   };
@@ -127,16 +127,19 @@ export const WebMaps = () => {
   }, [currentLocation, geoLocation, map]);
 
   useEffect(() => {
-    if (!highlightedPlaceId || !mosqueDetails?.location || !map) return;
+    if (!highlightedPlaceId || !mosqueDetails?.geometry?.location || !map) return;
 
     setCurrentLocation({
-      latitude: mosqueDetails?.location?.lat(),
-      longitude: mosqueDetails?.location?.lng(),
+      latitude: mosqueDetails.geometry.location.lat,
+      longitude: mosqueDetails.geometry.location.lng,
     });
 
-    map.setCenter({ lat: mosqueDetails?.location?.lat(), lng: mosqueDetails?.location?.lng() });
+    map.setCenter({
+      lat: mosqueDetails.geometry.location.lat,
+      lng: mosqueDetails.geometry.location.lng,
+    });
     map.setZoom(18);
-  }, [highlightedPlaceId, mosqueDetails?.location, map]);
+  }, [highlightedPlaceId, mosqueDetails, map]);
 
   if (!isOnline) {
     return (
@@ -173,12 +176,12 @@ export const WebMaps = () => {
         )}
 
         {mosques.map((item) => {
-          const isHighlighted = item.id === highlightedPlaceId;
+          const isHighlighted = item.place_id === highlightedPlaceId;
           return (
             <AdvancedMarker
-              key={item.id}
-              title={item.displayName ?? undefined}
-              position={item.location}
+              key={item.place_id}
+              title={item.name ?? undefined}
+              position={item.geometry.location}
               onClick={() => handleMosqueClick(item)}
             >
               <div className="relative flex items-center justify-center">
@@ -192,7 +195,7 @@ export const WebMaps = () => {
                   src={markerImage}
                   width={40}
                   height={40}
-                  alt={item.displayName ?? 'mosque'}
+                  alt={item.name ?? 'mosque'}
                   className="relative z-10"
                 />
               </div>

@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { db } from '@/services/firebaseConfig';
 import { PRAYER_LABELS, timeRegex } from '@/services/helpers';
-import type { PrayerKey, PrayerTimes } from '@/types';
+import type { PrayerKey, PrayerTimes, PlaceDetailsResult } from '@/types';
 import dayjs from '@/lib/dayjs';
 import { doc, setDoc } from 'firebase/firestore';
 import { Loader2, Save, X } from 'lucide-react';
@@ -20,7 +20,7 @@ export const PrayerTimesForm = ({
   onCancel,
   onSaved,
 }: {
-  mosqueDetails: google.maps.places.Place;
+  mosqueDetails: PlaceDetailsResult;
   placeId: string;
   prayerTimes: PrayerTimes;
   existsPrayerTimes: boolean;
@@ -48,10 +48,10 @@ export const PrayerTimesForm = ({
       const lastUpdated = new Date();
       const docRef = doc(db, 'mosques', placeId);
       await setDoc(docRef, {
-        name: mosqueDetails.displayName,
-        address: mosqueDetails.formattedAddress,
-        latitude: mosqueDetails.location?.lat() ?? 0,
-        longitude: mosqueDetails.location?.lng() ?? 0,
+        name: mosqueDetails.name,
+        address: mosqueDetails.formatted_address ?? mosqueDetails.vicinity,
+        latitude: mosqueDetails.geometry.location.lat ?? 0,
+        longitude: mosqueDetails.geometry.location.lng ?? 0,
         prayerTimes: formData,
         lastUpdated,
       });

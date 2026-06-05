@@ -1,49 +1,48 @@
-import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useEffect, useRef, useState } from 'react';
+import type { PlaceDetailsResult } from '@/types';
 
-const getMosqueDetails = async (placesLib: google.maps.PlacesLibrary, placeId: string) => {
-  const service = new placesLib.Place({ id: placeId });
-  const place = await service.fetchFields({
-    fields: [
-      'displayName',
-      'formattedAddress',
-      'googleMapsURI',
-      'location',
-      'businessStatus',
-      'nationalPhoneNumber',
-      'photos',
-      'plusCode',
-      'primaryType',
-      'rating',
-      'types',
-      'currentOpeningHours',
-      'userRatingCount',
-    ],
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
+const getMosqueDetails = async (placeId: string) => {
+  const params = new URLSearchParams({
+    place_id: placeId,
+    key: GOOGLE_MAPS_API_KEY,
+    language: 'en',
   });
 
-  return place.place;
+  const url = `https://maps.googleapis.com/maps/api/place/details/json?${params}`;
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    if (data.status === 'OK' && data.result) {
+      return data.result as PlaceDetailsResult;
+    }
+    return null;
+  } catch (error) {
+    console.error('Error fetching mosque details:', error);
+    return null;
+  }
 };
 
 export const useMosqueDetails = (placeId: string | null) => {
-  const placesLib = useMapsLibrary('places');
-
-  const [data, setData] = useState<google.maps.places.Place | null>(null);
+  const [data, setData] = useState<PlaceDetailsResult | null>(null);
   const [loading, setLoading] = useState(true);
 
   const prevPlaceId = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    if (!placesLib || !placeId) return;
+    if (!placeId) return;
     if (prevPlaceId.current === placeId) return;
 
     prevPlaceId.current = placeId;
     setLoading(true);
 
-    getMosqueDetails(placesLib, placeId).then((data) => {
+    getMosqueDetails(placeId).then((data) => {
       setData(data);
       setLoading(false);
     });
-  }, [placesLib, placeId]);
+  }, [placeId]);
 
   return { data, loading };
 };

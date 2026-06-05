@@ -1,65 +1,55 @@
-import { useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useCallback, useEffect, useState } from 'react';
 import { type RankPreference } from '@/store/settings-store';
 import { type Location } from './use-location';
+import type { NearbySearchResult } from '@/types';
+
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 export const useGetNearByPlaces = (
   location: Location | null,
   radius = 500,
   rankPreference: RankPreference = 'DISTANCE'
 ) => {
-  const placesLib = useMapsLibrary('places');
-  useMapsLibrary('maps');
-  const map = useMap();
+  const [results, setResults] = useState<NearbySearchResult[]>([]);
 
-  const [results, setResults] = useState<google.maps.places.Place[]>([]);
+  const findMosques = useCallback(async () => {
+    if (!location || !GOOGLE_MAPS_API_KEY) return;
 
-  const findMosques = useCallback(() => {
-    if (!map || !placesLib || !location) return;
+    const params = new URLSearchParams({
+      location: `${location.latitude},${location.longitude}`,
+      radius: radius.toString(),
+      type: 'mosque',
+      key: GOOGLE_MAPS_API_KEY,
+      language: 'en',
+    });
 
-    const request: google.maps.places.SearchNearbyRequest = {
-      fields: [
-        'displayName',
-        'formattedAddress',
-        'googleMapsURI',
-        'location',
-        'businessStatus',
-        'nationalPhoneNumber',
-        'photos',
-        'plusCode',
-        'primaryType',
-        'rating',
-        'types',
-      ],
-      locationRestriction: {
-        center: new google.maps.LatLng(location.latitude, location.longitude),
-        radius,
-      },
-      includedPrimaryTypes: ['mosque'],
-      maxResultCount: 20,
-      rankPreference:
-        rankPreference === 'POPULARITY'
-          ? placesLib.SearchNearbyRankPreference.POPULARITY
-          : placesLib.SearchNearbyRankPreference.DISTANCE,
-      language: 'en-US',
-    };
+    if (rankPreference === 'DISTANCE') {
+      params.append('rankby', 'distance');
+      params.delete('radius');
+    }
 
-    placesLib.Place.searchNearby(request).then(
-      (response: { places: google.maps.places.Place[] }) => {
-        if (!response.places) return;
+    const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?${params}`;
 
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.status === 'OK' && data.results) {
         setResults(
-          response.places.filter(
-            (place: google.maps.places.Place) => place.businessStatus === 'OPERATIONAL'
+          data.results.filter(
+            (place: NearbySearchResult) =>
+              !place.business_status || place.business_status === 'OPERATIONAL'
           )
         );
       }
-    );
-  }, [map, placesLib, location, radius, rankPreference]);
+    } catch (error) {
+      console.error('Error fetching nearby mosques:', error);
+    }
+  }, [location, radius, rankPreference]);
 
   useEffect(() => {
     findMosques();
-  }, [location, radius, findMosques]);
+  }, [location, radius, rankPreference, findMosques]);
 
   return results;
 };

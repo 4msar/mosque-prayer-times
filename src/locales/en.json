@@ -1,0 +1,142 @@
+{
+    "settings": {
+        "title": "Settings",
+        "general": "General",
+        "prayerTimes": "Prayer Times",
+        "darkMode": "Dark Mode",
+        "searchRadius": "Search Radius",
+        "setLocation": "Set Location From Map",
+        "sortResultsBy": "Sort Results By",
+        "distance": "Distance",
+        "popularity": "Popularity",
+        "language": "Language",
+        "languageDescription": "Select the language for the app interface",
+        "useAlAdhanApi": "Use AlAdhan API",
+        "calculationMethod": "Calculation Method",
+        "asrSchool": "Asr School"
+    },
+    "header": {
+        "title": "Mosque Prayer Times",
+        "subtitle": "Find nearby mosques and their prayer times",
+        "shortTitle": "MPT.life"
+    },
+    "footer": {
+        "backToHome": "Back to Home",
+        "viewOnMap": "View on Map"
+    },
+    "buttons": {
+        "save": "Save",
+        "saveTimes": "Save Times",
+        "close": "Close",
+        "submit": "Submit",
+        "cancel": "Cancel",
+        "centerMap": "Center map on my location",
+        "findNearbyMosques": "Find nearby mosques"
+    },
+    "floating": {
+        "centerMap": "Center map on my location"
+    },
+    "form": {
+        "updatePrayerTimes": "Update prayer times",
+        "noPrayerTimes": "No prayer times yet — add them for this mosque",
+        "invalidTimeFormat": "Invalid time format. Use H:MM AM/PM (e.g 5:00 AM)"
+    },
+    "mosqueDetails": {
+        "title": "Mosque Details",
+        "subtitle": "Prayer times and mosque information"
+    },
+    "pages": {
+        "about": {
+            "title": "About",
+            "heading": "Mosque Prayer Times",
+            "version": "Version",
+            "description": "Find nearby mosques and view their prayer times with ease.",
+            "features": {
+                "title": "Features",
+                "find": "Find nearby mosques",
+                "view": "View accurate prayer times",
+                "bookmark": "Bookmark your favorite mosques",
+                "offline": "Use offline (PWA)",
+                "dark": "Dark mode support",
+                "update": "Update prayer times manually",
+                "locations": "Multiple location support"
+            },
+            "dataSources": "Data Sources",
+            "googlePlaces": "Google Places API",
+            "aladhanApi": "Aladhan Prayer Times API",
+            "firestore": "Firebase Firestore"
+        },
+        "bookmarks": {
+            "title": "Bookmarked Mosques",
+            "noBookmarks": "No bookmarks yet",
+            "noBookmarksDesc": "Bookmark mosques from the home page to view them here"
+        }
+    },
+    "help": {
+        "title": "How to use Mosque Prayer Times",
+        "steps": {
+            "step1": {
+                "title": "Allow Location Access",
+                "description": "Grant permission to access your location to find nearby mosques"
+            },
+            "step2": {
+                "title": "Find Mosques",
+                "description": "The app will display nearby mosques sorted by distance or popularity"
+            },
+            "step3": {
+                "title": "View Prayer Times",
+                "description": "Click on a mosque to see its prayer times for today"
+            },
+            "step4": {
+                "title": "Bookmark Favorites",
+                "description": "Click the bookmark icon to save your favorite mosques"
+            },
+            "step5": {
+                "title": "Customize Settings",
+                "description": "Adjust your search radius, sorting preference, and API settings"
+            }
+        },
+        "faqs": {
+            "title": "Frequently Asked Questions",
+            "q1": "How do I find mosques near me?",
+            "a1": "Allow location access when prompted. The app will automatically show nearby mosques on the map.",
+            "q2": "Can I change the search radius?",
+            "a2": "Yes! Go to Settings > General and adjust the search radius between 100-2000 meters.",
+            "q3": "How are prayer times calculated?",
+            "a3": "Prayer times are fetched from the Aladhan API. You can customize the calculation method in Settings > Prayer Times.",
+            "q4": "Can I update prayer times manually?",
+            "a4": "Yes, click on a mosque and select 'Update prayer times' to add or modify them.",
+            "q5": "What is the difference between distance and popularity sorting?",
+            "a5": "Distance shows the closest mosques first. Popularity shows mosques based on user ratings and reviews.",
+            "q6": "Does this app work offline?",
+            "a6": "Yes! The app is a PWA and works offline once you've loaded it online.",
+            "q7": "How do I bookmark a mosque?",
+            "a7": "Click the bookmark icon on any mosque card or details page to save it.",
+            "q8": "Can I change the language?",
+            "a8": "Yes! Go to Settings > General and select your preferred language."
+        }
+    },
+    "errors": {
+        "geolocationNotSupported": "Geolocation is not supported by your browser, trying to use IP address as fallback",
+        "failedToGetLocation": "Failed to get location, choose a location from the map",
+        "locationFoundIp": "Location found using IP address"
+    },
+    "messages": {
+        "prayerTimesSaved": "Prayer times saved successfully.",
+        "failedToSavePrayerTimes": "Failed to save prayer times."
+    },
+    "prayers": {
+        "fajr": "Fajr",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha",
+        "jumua": "Jumu'ah",
+        "fajrAr": "الفجر",
+        "dhuhrAr": "الظهر",
+        "asrAr": "العصر",
+        "maghribAr": "المغرب",
+        "ishaAr": "العشاء",
+        "jumuaAr": "الجمعة"
+    }
+}

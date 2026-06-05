@@ -1,4 +1,5 @@
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ export function MosqueDetailsOverlay({
   initialLatitude,
   initialLongitude,
 }: MosqueDetailsOverlayProps) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   const content = (
@@ -47,8 +49,8 @@ export function MosqueDetailsOverlay({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[90svh]">
           <DrawerHeader className="sr-only">
-            <DrawerTitle>{initialName ?? 'Mosque Details'}</DrawerTitle>
-            <DrawerDescription>Prayer times and mosque information</DrawerDescription>
+            <DrawerTitle>{initialName ?? t('mosqueDetails.title')}</DrawerTitle>
+            <DrawerDescription>{t('mosqueDetails.subtitle')}</DrawerDescription>
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-6 pt-2">{content}</div>
         </DrawerContent>
@@ -60,8 +62,8 @@ export function MosqueDetailsOverlay({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto p-5 [&_.close-button]:top-1 [&_.close-button]:right-1 no-scrollbar">
         <DialogHeader className="sr-only">
-          <DialogTitle>{initialName ?? 'Mosque Details'}</DialogTitle>
-          <DialogDescription>Prayer times and mosque information</DialogDescription>
+          <DialogTitle>{initialName ?? t('mosqueDetails.title')}</DialogTitle>
+          <DialogDescription>{t('mosqueDetails.subtitle')}</DialogDescription>
         </DialogHeader>
         {content}
       </DialogContent>

@@ -1,6 +1,7 @@
 import { useSettingsStore } from '@/store/settings-store';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import i18n from '@/locales';
 
 export type Location = {
   latitude: number;
@@ -46,15 +47,13 @@ export const useGetLocation = () => {
   const getLocation = useCallback((info = false) => {
     if (!('geolocation' in navigator)) {
       if (info) {
-        toast.info(
-          'Geolocation is not supported by your browser, trying to use IP address as fallback'
-        );
+        toast.info(i18n.t('errors.geolocationNotSupported'));
       }
       getLocationFromIp().then((loc) => {
         if (loc) {
           setLocation(loc);
         } else {
-          toast.error('Failed to get location, choose a location from the map');
+          toast.error(i18n.t('errors.failedToGetLocation'));
           setLocationFromMap(true);
         }
       });
@@ -78,10 +77,10 @@ export const useGetLocation = () => {
         if (loc) {
           setLocation(loc);
           if (info) {
-            toast.success('Location found using IP address');
+            toast.success(i18n.t('errors.locationFoundIp'));
           }
         } else {
-          toast.error('Failed to get location, choose a location from the map');
+          toast.error(i18n.t('errors.failedToGetLocation'));
           setLocationFromMap(true);
         }
       },

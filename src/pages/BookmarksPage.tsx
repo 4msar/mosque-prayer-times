@@ -3,8 +3,10 @@ import { Button } from '@/components/ui/button';
 import { useSettingsStore } from '@/store/settings-store';
 import { Bookmark, BookmarkX, MapPin, MoveRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function BookmarksPage() {
+  const { t } = useTranslation();
   const { bookmarks, removeBookmark } = useSettingsStore();
 
   return (
@@ -16,7 +18,7 @@ export default function BookmarksPage() {
           <div className="mb-5 flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-green-600" />
             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-              Bookmarked Mosques
+              {t('pages.bookmarks.title')}
             </h2>
             {bookmarks.length > 0 && (
               <span className="ml-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400">
@@ -31,14 +33,14 @@ export default function BookmarksPage() {
                 <Bookmark className="h-7 w-7 text-gray-400" />
               </div>
               <h3 className="mb-1 text-base font-medium text-gray-700 dark:text-gray-300">
-                No bookmarks yet
+                {t('pages.bookmarks.noBookmarks')}
               </h3>
               <p className="mb-5 max-w-xs text-sm text-gray-500 dark:text-gray-400">
-                Bookmark mosques from their detail page so you can find them quickly later.
+                {t('pages.bookmarks.noBookmarksDesc')}
               </p>
               <Button asChild size="sm" variant="default">
                 <Link to="/">
-                  Find nearby mosques
+                  {t('buttons.findNearbyMosques')}
                   <MoveRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>
@@ -70,7 +72,12 @@ export default function BookmarksPage() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
-                    <Button asChild size="sm" variant="ghost" className="h-8 px-3 text-xs text-green-700 hover:bg-green-50 hover:text-green-800 dark:text-green-400 dark:hover:bg-green-900/30">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 px-3 text-xs text-green-700 hover:bg-green-50 hover:text-green-800 dark:text-green-400 dark:hover:bg-green-900/30"
+                    >
                       <Link to={`/?placeId=${mosque.placeId}`}>
                         View
                         <MoveRight className="ml-1 h-3.5 w-3.5" />

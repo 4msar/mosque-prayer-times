@@ -2,10 +2,12 @@ import { SettingsDialog } from '@/components/settings-dialog';
 import { useSettingsStore } from '@/store/settings-store';
 import { ArrowLeft, Bookmark } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { HelpDialog } from '../help-dialog';
 import { Button } from '../ui/button';
 
 export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) => {
+  const { t } = useTranslation();
   const { bookmarks } = useSettingsStore();
   const location = useLocation();
   const isBookmarksPage = location.pathname === '/bookmarks';
@@ -17,7 +19,7 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
         <ArrowLeft className="h-5 w-5" />
       </Button>
       <h1 className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">
-        {location?.state?.name ?? 'Mosque Details'}
+        {location?.state?.name ?? t('mosqueDetails.title')}
       </h1>
     </>
   );
@@ -31,14 +33,14 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
       </div>
       <div className="h-8 flex flex-col items-start justify-center gap-0.5">
         <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 leading-4 mt-2">
-          <span className="hidden md:block">Mosque Prayer Times</span>
-          <span className="block md:hidden">MPT.life</span>
+          <span className="hidden md:block">{t('header.title')}</span>
+          <span className="block md:hidden">{t('header.shortTitle')}</span>
         </h1>
         <p className="hidden text-sm text-gray-500 dark:text-gray-400 md:block">
-          Find nearby mosques and their prayer times
+          {t('header.subtitle')}
         </p>
         <p className="block text-sm text-gray-500 dark:text-gray-400 md:hidden">
-          Mosque prayer times
+          {t('header.subtitle')}
         </p>
       </div>
     </>

@@ -22,10 +22,13 @@ import { useSettingsStore } from '@/store/settings-store';
 import { Close as DialogClose } from '@radix-ui/react-dialog';
 import { ArrowUpDown, Clock, MapPin, Settings2, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Languages } from '@/locales';
 
 const RADIUS_OPTIONS = [100, 500, 1000, 2000];
 
 export function SettingsDialog() {
+  const { t } = useTranslation();
   const {
     radius,
     setRadius,
@@ -33,6 +36,8 @@ export function SettingsDialog() {
     setRankPreference,
     darkMode,
     setDarkMode,
+    language,
+    setLanguage,
     setLocationFromMap,
     aladhan,
     setAladhan,
@@ -45,7 +50,7 @@ export function SettingsDialog() {
           variant="ghost"
           size="icon"
           className="ml-auto rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-          aria-label="Settings"
+          aria-label={t('settings.title')}
         >
           <Settings2 className="h-5 w-5" />
         </Button>
@@ -55,19 +60,25 @@ export function SettingsDialog() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Settings2 className="h-4 w-4" />
-            Settings
+            {t('settings.title')}
           </DialogTitle>
         </DialogHeader>
 
         <Tabs defaultValue="general" className="mt-1">
           <TabsList className="w-full flex-col items-start text-left sm:flex-row sm:items-center h-auto gap-2">
-            <TabsTrigger value="general" className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto">
+            <TabsTrigger
+              value="general"
+              className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto"
+            >
               <Settings2 className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">General</span>
+              <span className="truncate">{t('settings.general')}</span>
             </TabsTrigger>
-            <TabsTrigger value="prayer-times" className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto">
+            <TabsTrigger
+              value="prayer-times"
+              className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto"
+            >
               <Clock className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Prayer Times</span>
+              <span className="truncate">{t('settings.prayerTimes')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -77,11 +88,16 @@ export function SettingsDialog() {
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="dark-mode" className="text-sm font-medium">
-                  Dark Mode
+                  {t('settings.darkMode')}
                 </Label>
                 <p className="text-xs text-muted-foreground">Switch between light and dark theme</p>
               </div>
-              <Switch id="dark-mode" checked={darkMode} onCheckedChange={setDarkMode} className="shrink-0" />
+              <Switch
+                id="dark-mode"
+                checked={darkMode}
+                onCheckedChange={setDarkMode}
+                className="shrink-0"
+              />
             </div>
 
             <div className="border-t" />
@@ -89,7 +105,7 @@ export function SettingsDialog() {
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="set-location-from-map" className="text-sm font-medium">
-                  Set location from map
+                  {t('settings.setLocation')}
                 </Label>
                 <p className="text-xs text-muted-foreground">Set location from the map</p>
               </div>
@@ -107,11 +123,37 @@ export function SettingsDialog() {
 
             <div className="border-t" />
 
+            {/* Language */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <Label htmlFor="language" className="text-sm font-medium">
+                  {t('settings.language')}
+                </Label>
+                <p className="text-xs text-muted-foreground">{t('settings.languageDescription')}</p>
+              </div>
+              <div className="max-w-xs">
+                <Select value={language} onValueChange={(val) => setLanguage(val as 'en' | 'bn')}>
+                  <SelectTrigger id="language" className="w-full">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(Languages).map(([key, value]) => (
+                      <SelectItem key={key} value={key}>
+                        {value}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="border-t" />
+
             {/* Search Radius */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <Label className="text-sm font-medium">Search Radius</Label>
+                  <Label className="text-sm font-medium">{t('settings.searchRadius')}</Label>
                   <p className="text-xs text-muted-foreground">
                     Distance to search for nearby mosques
                   </p>
@@ -155,7 +197,7 @@ export function SettingsDialog() {
             {/* Sort Order */}
             <div className="space-y-3">
               <div>
-                <Label className="text-sm font-medium">Sort Results By</Label>
+                <Label className="text-sm font-medium">{t('settings.sortResultsBy')}</Label>
                 <p className="text-xs text-muted-foreground">How nearby mosques are ranked</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -169,7 +211,7 @@ export function SettingsDialog() {
                   }`}
                 >
                   <ArrowUpDown className="h-3.5 w-3.5" />
-                  Distance
+                  {t('settings.distance')}
                 </button>
                 <button
                   type="button"
@@ -181,7 +223,7 @@ export function SettingsDialog() {
                   }`}
                 >
                   <Star className="h-3.5 w-3.5" />
-                  Popularity
+                  {t('settings.popularity')}
                 </button>
               </div>
             </div>
@@ -192,7 +234,7 @@ export function SettingsDialog() {
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="aladhan-enabled" className="text-sm font-medium">
-                  Use AlAdhan API
+                  {t('settings.useAlAdhanApi')}
                 </Label>
                 <p className="text-xs text-muted-foreground">
                   Show prayer times from AlAdhan.com when no times are saved
@@ -228,7 +270,7 @@ export function SettingsDialog() {
                 {/* Calculation Method */}
                 <div className="space-y-2">
                   <Label htmlFor="aladhan-method" className="text-sm font-medium">
-                    Calculation Method
+                    {t('settings.calculationMethod')}
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     Islamic authority used for prayer time calculations
@@ -253,7 +295,7 @@ export function SettingsDialog() {
                 {/* School / Madhab */}
                 <div className="space-y-2">
                   <Label htmlFor="aladhan-school" className="text-sm font-medium">
-                    Juristic School (Asr)
+                    {t('settings.asrSchool')}
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     Determines Asr prayer time calculation
@@ -282,7 +324,7 @@ export function SettingsDialog() {
         <div className="border-t pt-3 flex items-center justify-center gap-3 text-xs text-muted-foreground">
           <DialogClose asChild>
             <Link to="/about" className="hover:text-foreground transition-colors">
-              About
+              {t('pages.about.title')}
             </Link>
           </DialogClose>
           <span aria-hidden="true">&middot;</span>

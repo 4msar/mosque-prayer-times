@@ -2,10 +2,12 @@ import { ArrowLeft, Building2 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const APP_VERSION = '1.0.0';
 
 export default function AboutPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function AboutPage() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <h1 className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">
-          About
+          {t('pages.about.title')}
         </h1>
       </header>
 
@@ -31,14 +33,14 @@ export default function AboutPage() {
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-              Mosque Prayer Times
+              {t('pages.about.heading')}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">Version {APP_VERSION}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t('pages.about.version')} {APP_VERSION}
+            </p>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">
-            Find nearby mosques and get accurate prayer times based on your location.
-            Built for Muslims who want a fast, simple, and reliable way to stay on schedule
-            with their daily prayers.
+            {t('pages.about.description')}
           </p>
         </div>
 
@@ -47,17 +49,17 @@ export default function AboutPage() {
         {/* Features */}
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Features
+            {t('pages.about.features.title')}
           </h3>
           <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
             {[
-              'Find mosques near your current location',
-              'View accurate prayer times for each mosque',
-              'Bookmark your favourite mosques',
+              t('pages.about.features.find'),
+              t('pages.about.features.view'),
+              t('pages.about.features.bookmark'),
               'Sort by distance or popularity',
               'Adjustable search radius',
-              'Dark mode support',
-              'Works as an installable PWA',
+              t('pages.about.features.dark'),
+              t('pages.about.features.offline'),
             ].map((feature) => (
               <li key={feature} className="flex items-start gap-2">
                 <span className="mt-1.75 h-1.5 w-1.5 shrink-0 rounded-full bg-green-600" />
@@ -72,17 +74,16 @@ export default function AboutPage() {
         {/* Data sources */}
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Data Sources
+            {t('pages.about.dataSources')}
           </h3>
           <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
             Mosque locations and details are powered by the{' '}
             <span className="font-medium text-green-700 dark:text-green-400">
-              Google Places API
+              {t('pages.about.googlePlaces')}
             </span>
-            . Prayer times are calculated using established Islamic astronomical methods
-            via the{' '}
+            . Prayer times are calculated using established Islamic astronomical methods via the{' '}
             <span className="font-medium text-green-700 dark:text-green-400">
-              Aladhan Prayer Times API
+              {t('pages.about.aladhanApi')}
             </span>
             .
           </p>

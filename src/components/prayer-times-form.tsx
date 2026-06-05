@@ -10,6 +10,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { Loader2, Save, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 
 export const PrayerTimesForm = ({
   mosqueDetails,
@@ -26,6 +27,7 @@ export const PrayerTimesForm = ({
   onCancel: () => void;
   onSaved?: (updated: { prayerTimes: PrayerTimes; lastUpdated: Date }) => void;
 }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<PrayerTimes>(prayerTimes);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -33,9 +35,7 @@ export const PrayerTimesForm = ({
   const handleFieldChange = (field: PrayerKey, value: string) => {
     const finalValue = dayjs(value, 'HH:mm').format('hh:mm A');
     setFormData((prev) => ({ ...prev, [field]: finalValue }));
-    setValidationError(
-      timeRegex.test(finalValue) ? null : 'Invalid time format. Use H:MM AM/PM (e.g. 5:00 AM)'
-    );
+    setValidationError(timeRegex.test(finalValue) ? null : t('form.invalidTimeFormat'));
   };
 
   const handleSave = async () => {
@@ -55,12 +55,12 @@ export const PrayerTimesForm = ({
         prayerTimes: formData,
         lastUpdated,
       });
-      toast.success('Prayer times saved successfully.');
+      toast.success(t('messages.prayerTimesSaved'));
       setValidationError(null);
       onSaved?.({ prayerTimes: formData, lastUpdated });
     } catch (err) {
       console.error('Error saving:', err);
-      toast.error('Failed to save prayer times.');
+      toast.error(t('messages.failedToSavePrayerTimes'));
     } finally {
       setSaving(false);
     }
@@ -75,9 +75,7 @@ export const PrayerTimesForm = ({
   return (
     <div className="rounded-xl border border-dashed border-green-200 bg-green-50/40 p-4 dark:border-green-800 dark:bg-green-950/20">
       <p className="mb-3 text-xs font-medium text-gray-600 dark:text-gray-400">
-        {existsPrayerTimes
-          ? 'Update prayer times'
-          : 'No prayer times yet — add them for this mosque'}
+        {existsPrayerTimes ? t('form.updatePrayerTimes') : t('form.noPrayerTimes')}
       </p>
       <div className="space-y-2.5">
         {PRAYER_LABELS.map(({ key, label, emoji }) => (
@@ -122,12 +120,12 @@ export const PrayerTimesForm = ({
           ) : (
             <Save className="h-3.5 w-3.5" />
           )}
-          Save Times
+          {t('buttons.saveTimes')}
         </Button>
         {existsPrayerTimes && (
           <Button variant="outline" size="sm" onClick={handleCancel} className="gap-2">
             <X className="h-3.5 w-3.5" />
-            Cancel
+            {t('buttons.cancel')}
           </Button>
         )}
       </div>

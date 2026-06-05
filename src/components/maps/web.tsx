@@ -17,6 +17,7 @@ import { FloatingButton } from '@/components/floating-button';
 import { MosqueDetailsOverlay } from '@/components/mosque-details-overlay';
 import { WifiOff } from 'lucide-react';
 import { useMosqueDetails } from '@/hooks/use-mosque-details';
+import { useTranslation } from 'react-i18next';
 
 const markerImage = '/marker.png';
 
@@ -34,6 +35,7 @@ interface SelectedMosque {
 }
 
 export const WebMaps = () => {
+  const { t } = useTranslation();
   const mapLib = useMapsLibrary('maps');
   const map = useMap();
   const [selectedMosque, setSelectedMosque] = useState<SelectedMosque | null>(null);
@@ -141,9 +143,9 @@ export const WebMaps = () => {
       <div className="flex flex-1 h-full w-full flex-col items-center justify-center gap-4 bg-muted/40 text-muted-foreground">
         <WifiOff className="h-12 w-12 opacity-50" />
         <div className="text-center">
-          <p className="text-lg font-semibold">You are offline</p>
-          <p className="text-sm">Map requires an internet connection.</p>
-          <p className="text-sm">Please reconnect to view nearby mosques.</p>
+          <p className="text-lg font-semibold">{t('map.offline')}</p>
+          <p className="text-sm">{t('map.mapRequiresInternet')}</p>
+          <p className="text-sm">{t('map.pleaseReconnect')}</p>
         </div>
       </div>
     );
@@ -165,7 +167,7 @@ export const WebMaps = () => {
         {currentLocation && (
           <AdvancedMarker position={center}>
             <Pin background="#38bdf8" glyphColor="#082f49" borderColor="#0c4a6e">
-              <span className="font-bold text-xs">You</span>
+              <span className="font-bold text-xs">{t('map.you')}</span>
             </Pin>
           </AdvancedMarker>
         )}
@@ -200,7 +202,7 @@ export const WebMaps = () => {
 
         {chooseLocationFromMap && (
           <div className="fixed bottom-20 left-0 right-0 p-4 bg-black/50 backdrop-blur-sm rounded-lg w-[60dvw] md:w-80 mx-auto text-center text-white">
-            <span>Click on the map to choose a location</span>
+            <span>{t('map.clickToChoose')}</span>
           </div>
         )}
       </Map>

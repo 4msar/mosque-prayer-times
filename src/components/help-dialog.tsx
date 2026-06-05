@@ -88,7 +88,7 @@ export const HelpDialog = () => {
           variant="ghost"
           size="icon"
           className="rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-          aria-label="Help"
+          aria-label={t('header.help')}
         >
           <HelpCircle className="h-5 w-5" />
         </Button>
@@ -149,7 +149,7 @@ export const HelpDialog = () => {
         </div>
 
         <p className="mt-4 text-center text-xs text-gray-400 dark:text-gray-600">
-          Prayer times are provided for informational purposes only.
+          {t('help.disclaimer')}
         </p>
       </DialogContent>
     </Dialog>

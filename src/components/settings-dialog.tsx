@@ -90,7 +90,7 @@ export function SettingsDialog() {
                 <Label htmlFor="dark-mode" className="text-sm font-medium">
                   {t('settings.darkMode')}
                 </Label>
-                <p className="text-xs text-muted-foreground">Switch between light and dark theme</p>
+                <p className="text-xs text-muted-foreground">{t('settings.darkModeDescription')}</p>
               </div>
               <Switch
                 id="dark-mode"
@@ -107,7 +107,9 @@ export function SettingsDialog() {
                 <Label htmlFor="set-location-from-map" className="text-sm font-medium">
                   {t('settings.setLocation')}
                 </Label>
-                <p className="text-xs text-muted-foreground">Set location from the map</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('settings.setLocationDescription')}
+                </p>
               </div>
               <DialogClose asChild>
                 <Button
@@ -134,7 +136,7 @@ export function SettingsDialog() {
               <div className="max-w-xs">
                 <Select value={language} onValueChange={(val) => setLanguage(val as 'en' | 'bn')}>
                   <SelectTrigger id="language" className="w-full">
-                    <SelectValue placeholder="Select language" />
+                    <SelectValue placeholder={t('settings.selectLanguage')} />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(Languages).map(([key, value]) => (
@@ -155,7 +157,7 @@ export function SettingsDialog() {
                 <div className="min-w-0">
                   <Label className="text-sm font-medium">{t('settings.searchRadius')}</Label>
                   <p className="text-xs text-muted-foreground">
-                    Distance to search for nearby mosques
+                    {t('settings.searchRadiusDescription')}
                   </p>
                 </div>
                 <span className="shrink-0 rounded-md bg-green-50 px-2 py-0.5 text-sm font-semibold text-green-700 dark:bg-green-950 dark:text-green-300">
@@ -188,7 +190,7 @@ export function SettingsDialog() {
               </div>
 
               <p className="wrap-break-word text-xs italic text-muted-foreground">
-                Max search result count is 20, and the radius is the distance from your location.
+                {t('settings.maxSearchResults')}
               </p>
             </div>
 
@@ -198,7 +200,9 @@ export function SettingsDialog() {
             <div className="space-y-3">
               <div>
                 <Label className="text-sm font-medium">{t('settings.sortResultsBy')}</Label>
-                <p className="text-xs text-muted-foreground">How nearby mosques are ranked</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('settings.sortResultsByDescription')}
+                </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
@@ -237,7 +241,7 @@ export function SettingsDialog() {
                   {t('settings.useAlAdhanApi')}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Show prayer times from AlAdhan.com when no times are saved
+                  {t('settings.useAlAdhanApiDescription')}
                 </p>
               </div>
               <Switch
@@ -254,16 +258,7 @@ export function SettingsDialog() {
 
                 <div className="rounded-lg border border-green-100 bg-green-50/50 p-3 dark:border-green-900 dark:bg-green-950/20">
                   <p className="text-xs text-green-700 dark:text-green-400">
-                    Prayer times will be fetched from{' '}
-                    <a
-                      href="https://aladhan.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-2"
-                    >
-                      AlAdhan.com
-                    </a>{' '}
-                    based on your current location when no saved times exist for a mosque.
+                    {t('settings.aladhanInfo')}
                   </p>
                 </div>
 
@@ -273,19 +268,19 @@ export function SettingsDialog() {
                     {t('settings.calculationMethod')}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Islamic authority used for prayer time calculations
+                    {t('settings.calculationMethodDescription')}
                   </p>
                   <Select
                     value={String(aladhan.method)}
                     onValueChange={(val) => setAladhan({ method: Number(val) })}
                   >
                     <SelectTrigger id="aladhan-method" className="w-full">
-                      <SelectValue placeholder="Select method" />
+                      <SelectValue placeholder={t('settings.selectMethod')} />
                     </SelectTrigger>
                     <SelectContent className="max-h-64">
                       {ALADHAN_METHODS.map((m) => (
                         <SelectItem key={m.value} value={String(m.value)}>
-                          {m.label}
+                          {t(`aladhan.methods.${m.value}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -298,19 +293,19 @@ export function SettingsDialog() {
                     {t('settings.asrSchool')}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Determines Asr prayer time calculation
+                    {t('settings.asrSchoolDescription')}
                   </p>
                   <Select
                     value={String(aladhan.school)}
                     onValueChange={(val) => setAladhan({ school: Number(val) })}
                   >
                     <SelectTrigger id="aladhan-school" className="w-full">
-                      <SelectValue placeholder="Select school" />
+                      <SelectValue placeholder={t('settings.selectSchool')} />
                     </SelectTrigger>
                     <SelectContent>
                       {ALADHAN_SCHOOLS.map((s) => (
                         <SelectItem key={s.value} value={String(s.value)}>
-                          {s.label}
+                          {t(`aladhan.schools.${s.value}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -330,13 +325,13 @@ export function SettingsDialog() {
           <span aria-hidden="true">&middot;</span>
           <DialogClose asChild>
             <Link to="/privacy" className="hover:text-foreground transition-colors">
-              Privacy
+              {t('settings.privacy')}
             </Link>
           </DialogClose>
           <span aria-hidden="true">&middot;</span>
           <DialogClose asChild>
             <Link to="/terms" className="hover:text-foreground transition-colors">
-              Terms
+              {t('settings.terms')}
             </Link>
           </DialogClose>
         </div>

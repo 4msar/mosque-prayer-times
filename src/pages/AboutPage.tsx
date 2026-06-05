@@ -11,8 +11,8 @@ export default function AboutPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'About - Prayer Times';
-  }, []);
+    document.title = `${t('pages.about.title')} - Prayer Times`;
+  }, [t]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-gray-950">
@@ -56,8 +56,8 @@ export default function AboutPage() {
               t('pages.about.features.find'),
               t('pages.about.features.view'),
               t('pages.about.features.bookmark'),
-              'Sort by distance or popularity',
-              'Adjustable search radius',
+              t('pages.about.features.sort'),
+              t('pages.about.features.adjustableRadius'),
               t('pages.about.features.dark'),
               t('pages.about.features.offline'),
             ].map((feature) => (
@@ -94,28 +94,28 @@ export default function AboutPage() {
         {/* Legal */}
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Legal &amp; Support
+            {t('pages.about.legalSupport')}
           </h3>
           <div className="flex flex-col gap-2">
             <Link
               to="/privacy"
               className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
             >
-              Privacy Policy
+              {t('pages.about.privacyPolicy')}
               <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
             </Link>
             <Link
               to="/terms"
               className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
             >
-              Terms of Service
+              {t('pages.about.termsOfService')}
               <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
             </Link>
             <Link
               to="mailto:contact@mpt.life"
               className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
             >
-              Email Support
+              {t('pages.about.emailSupport')}
               <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
             </Link>
             <a
@@ -124,7 +124,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
             >
-              GitHub Repository
+              {t('pages.about.githubRepo')}
               <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
             </a>
           </div>
@@ -133,7 +133,7 @@ export default function AboutPage() {
         <div className="border-t" />
 
         <p className="pb-4 text-center text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} Mosque Prayer Times. All rights reserved.
+          &copy; {new Date().getFullYear()} {t('pages.about.copyright')}
         </p>
       </div>
     </div>

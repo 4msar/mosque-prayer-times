@@ -2,11 +2,13 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { getNextPrayer, PRAYER_LABELS } from '@/services/helpers';
 import type { PrayerKey, PrayerTimes } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }) => {
+  const { t } = useTranslation();
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {PRAYER_LABELS.map(({ key, label, arabicName, emoji }) => {
+      {PRAYER_LABELS.map(({ key, emoji }) => {
         const isNext = getNextPrayer(prayerTimes) === key;
         return (
           <div
@@ -20,14 +22,14 @@ export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }
           >
             {isNext && (
               <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-green-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
-                Next
+                {t('prayerDisplay.next')}
               </span>
             )}
             <span className="text-xl leading-none">{emoji}</span>
             <span className="mt-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
-              {label}
+              {t(`prayers.${key}`)}
             </span>
-            <span className="text-[10px] text-muted-foreground">{arabicName}</span>
+            <span className="text-[10px] text-muted-foreground">{t(`prayers.${key}Ar`)}</span>
             <Badge
               variant="outline"
               className={cn(

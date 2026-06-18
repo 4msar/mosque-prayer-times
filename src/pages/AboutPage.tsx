@@ -111,6 +111,13 @@ export default function AboutPage() {
               <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
             </Link>
             <Link
+              to="/support"
+              className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
+            >
+              Support &amp; Contribute
+              <ArrowLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
+            </Link>
+            <Link
               to="mailto:contact@mpt.life"
               className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 transition-colors"
             >

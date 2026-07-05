@@ -1,14 +1,45 @@
 import { ArrowLeft, CheckCircle2, Heart, Mail } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
-const PAYMENT_URL =
+const DEFAULT_PAYMENT_URL =
   'https://buy.polar.sh/polar_cl_1SeeNa4ZXfKkichP73cvNtZ2mKo9gYpITWAZ20gZult';
+
+const BD_PAYMENT_URL = 'https://supportkori.com/msar';
+
+function getLocaleRegion(): string | undefined {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  if (timezone.includes('Asia/Dhaka')) {
+    return 'BD';
+  }
+
+  return 'US';
+}
+
+function getPaymentConfig(region?: string) {
+  const isBD = region === 'BD';
+  const currency = isBD ? 'BDT' : 'USD';
+  const locale = isBD ? 'bn-BD' : 'en-US';
+  const amount = isBD ? 500 : 5;
+  const formattedAmount = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+
+  return {
+    url: isBD ? BD_PAYMENT_URL : DEFAULT_PAYMENT_URL,
+    label: `Contribute — ${formattedAmount}`,
+    processor: isBD ? 'SupportKori' : 'International',
+  };
+}
 
 export default function SupportPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const payment = useMemo(() => getPaymentConfig(getLocaleRegion()), []);
 
   const status = searchParams.get('status');
   const pay = searchParams.get('pay');
@@ -89,11 +120,11 @@ export default function SupportPage() {
           </h3>
           <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
             Purchase an MPT Life premium subscription to support the project. Payments are
-            processed securely through Polar.
+            processed securely through {payment.processor}.
           </p>
           <Button asChild className="w-full bg-green-600 hover:bg-green-700">
-            <a href={PAYMENT_URL} target="_blank" rel="noopener noreferrer">
-              Contribute — $5
+            <a href={payment.url} target="_blank" rel="noopener noreferrer">
+              {payment.label}
             </a>
           </Button>
           <p className="text-center text-xs text-muted-foreground">

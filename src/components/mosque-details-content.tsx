@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { ReportProblemDialog } from '@/components/report-problem-dialog';
 import { useAladhanPrayerTimes } from '@/hooks/use-aladhan-prayer-times';
 import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { usePrayerDetails } from '@/hooks/use-prayer-details';
@@ -7,7 +8,16 @@ import { useSettingsStore } from '@/store/settings-store';
 import type { AdhanTimes, MosqueDetailsContentProps, PrayerDetails, PrayerTimes } from '@/types';
 import dayjs from '@/lib/dayjs';
 import { Timestamp } from 'firebase/firestore';
-import { AlertCircle, CalendarDays, QrCode, Clock, ExternalLink, Pencil, TriangleAlert } from 'lucide-react';
+import {
+  AlertCircle,
+  CalendarDays,
+  Clock,
+  ExternalLink,
+  MonitorPlay,
+  Pencil,
+  QrCode,
+  TriangleAlert,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { MosqueHeaderBanner } from './mosque-header-banner';
@@ -25,7 +35,7 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
   } = useMosqueDetails(placeId);
   const { data: prayerDetails, isLoading: prayerDetailsLoading, mutate } = usePrayerDetails(placeId);
   const { aladhan } = useSettingsStore();
-  const { t } = useI18n();
+  const { t, date: localDate } = useI18n();
   const [isEditing, setIsEditing] = useState(false);
 
   const mosqueCoords = mosqueDetails
@@ -88,7 +98,7 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
 
   if (isLoading) {
     return (
-      <div aria-busy="true" aria-label="Loading mosque details" className="flex flex-col gap-4">
+      <div aria-busy="true" aria-label={t('details.loading')} className="flex flex-col gap-4">
         <Skeleton className="h-40 w-full rounded-xl" />
         <Skeleton className="h-5 w-32" />
         <div className="divide-y overflow-hidden rounded-xl border">
@@ -109,10 +119,10 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
       <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 text-center">
         <AlertCircle className="h-8 w-8 text-destructive" />
         <p className="text-sm font-medium text-foreground">
-          Could not load mosque details
+          {t('details.loadFailed')}
         </p>
         <p className="text-xs text-muted-foreground">
-          Please check your connection and try again.
+          {t('details.loadFailedHint')}
         </p>
       </div>
     );
@@ -147,6 +157,12 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           >
             <QrCode className="h-3.5 w-3.5 text-primary" aria-hidden />
             {t('details.qrCode')}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5 rounded-full">
+          <Link to={`/mosque/${placeId}/display`}>
+            <MonitorPlay className="h-3.5 w-3.5 text-primary" aria-hidden />
+            {t('display.open')}
           </Link>
         </Button>
       </div>
@@ -254,16 +270,24 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           {prayerDetails?.lastUpdated && (
             <span className="text-xs text-muted-foreground">
               {t('details.lastUpdated', {
-                date: getDate(prayerDetails.lastUpdated).format('D MMM YYYY, hh:mm A'),
+                date: localDate(getDate(prayerDetails.lastUpdated)).format('D MMM YYYY, h:mm A'),
               })}
             </span>
           )}
         </p>
 
-        {prayerDetails && !isEditing && (
+        {!isEditing && (prayerDetails || mosqueDetails) && (
           <div className="mt-3 flex flex-col items-center gap-1">
-            <ConfirmTimes placeId={placeId} details={prayerDetails} onConfirmed={handleConfirmed} />
-            <EditHistoryDialog placeId={placeId} />
+            {prayerDetails && (
+              <>
+                <ConfirmTimes placeId={placeId} details={prayerDetails} onConfirmed={handleConfirmed} />
+                <EditHistoryDialog placeId={placeId} />
+              </>
+            )}
+            <ReportProblemDialog
+              placeId={placeId}
+              name={mosqueDetails?.displayName ?? prayerDetails?.name ?? initialDetails.initialName ?? ''}
+            />
           </div>
         )}
       </div>

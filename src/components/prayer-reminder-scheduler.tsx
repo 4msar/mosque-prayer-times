@@ -1,5 +1,5 @@
 import { useMosqueSchedule } from '@/hooks/use-mosque-schedule';
-import { prayerKeyLabel, translate } from '@/i18n';
+import { formatTimeString, prayerKeyLabel, translate } from '@/i18n';
 import { pruneCache } from '@/lib/local-cache';
 import {
   claimReminder,
@@ -45,10 +45,10 @@ function Scheduler({
         const body = translate(
           language,
           source === 'aladhan' ? 'reminders.notificationBodyAdhan' : 'reminders.notificationBody',
-          { prayer, time }
+          { prayer, time: formatTimeString(time, language) }
         );
         showNotification(translate(language, 'reminders.notificationTitle', { prayer, mosque: name }), {
-          body: adhan ? `${body} · ${translate(language, 'prayer.adhan')} ${adhan}` : body,
+          body: adhan ? `${body} · ${translate(language, 'prayer.adhan')} ${formatTimeString(adhan, language)}` : body,
           tag: `prayer-${placeId}-${key}`,
           url: `/mosque/${placeId}`,
         }).catch((err) => console.error('Notification failed:', err));

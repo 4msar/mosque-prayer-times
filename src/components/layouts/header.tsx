@@ -1,7 +1,7 @@
 import { SettingsDialog } from '@/components/settings-dialog';
 import { useT } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
-import { ArrowLeft, Bookmark } from 'lucide-react';
+import { ArrowLeft, Bookmark, List } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HelpDialog } from '../help-dialog';
 import { Button } from '../ui/button';
@@ -59,7 +59,18 @@ export const Header = ({ mosqueDetailsPage, title }: HeaderProps) => {
     <header className="sticky top-0 z-40 flex items-center gap-2 border-b bg-card/95 px-4 py-2 backdrop-blur supports-backdrop-filter:bg-card/80">
       {showBack ? backHeader : homeHeader}
 
-      <nav aria-label="Main" className="ml-auto flex shrink-0 items-center gap-0.5">
+      <nav aria-label={t('header.mainNav')} className="ml-auto flex shrink-0 items-center gap-0.5">
+        <Link
+          to="/mosques"
+          aria-label={t('header.directory')}
+          aria-current={location.pathname.startsWith('/mosques') ? 'page' : undefined}
+          className={cn(
+            'inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+            location.pathname.startsWith('/mosques') && 'text-primary'
+          )}
+        >
+          <List className="h-5 w-5" aria-hidden />
+        </Link>
         <Link
           to="/bookmarks"
           aria-label={`${t('header.bookmarks')}${bookmarks.length ? ` (${bookmarks.length})` : ''}`}

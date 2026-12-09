@@ -21,7 +21,7 @@ const KEYS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'jummah'];
 export default function MosqueQrPage() {
   const { placeId = '' } = useParams<{ placeId: string }>();
   const routeState = useLocation().state as { name?: string; address?: string } | null;
-  const { t, language } = useI18n();
+  const { t, date: localDate, formatTimeString } = useI18n();
   const bookmark = useSettingsStore((s) => s.bookmarks.find((b) => b.placeId === placeId));
   const { data: details, isLoading: detailsLoading } = usePrayerDetails(placeId);
   const { data: place } = useMosqueDetails(detailsLoading || details ? null : placeId);
@@ -63,15 +63,15 @@ export default function MosqueQrPage() {
             secondaryLabel: t('prayer.adhan'),
             rows: KEYS.filter((k) => times[k] || adhanTimes?.[k]).map((k) => ({
               label: t(prayerKeyLabel(k)),
-              time: times[k],
-              secondary: source === 'aladhan' ? undefined : adhanTimes?.[k],
+              time: formatTimeString(times[k]),
+              secondary: source === 'aladhan' ? undefined : formatTimeString(adhanTimes?.[k]) || undefined,
             })),
             footnote:
               source === 'aladhan'
                 ? t('qr.calculatedNote')
                 : updated
                   ? t('details.lastUpdated', {
-                      date: updated.locale(language).format('D MMM YYYY'),
+                      date: localDate(updated).format('D MMM YYYY'),
                     })
                   : undefined,
           }
@@ -87,7 +87,8 @@ export default function MosqueQrPage() {
     source,
     lastUpdatedAt,
     t,
-    language,
+    localDate,
+    formatTimeString,
   ]);
 
   useEffect(() => {

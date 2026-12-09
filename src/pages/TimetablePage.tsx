@@ -31,7 +31,7 @@ async function loadMonths([, lat, lng, method, school, ...months]: (string | num
 
 export default function TimetablePage() {
   const { placeId = '' } = useParams<{ placeId: string }>();
-  const { t, language } = useI18n();
+  const { t, date: localDate, formatTimeString } = useI18n();
   const { method, school } = useSettingsStore((s) => s.aladhan);
   const bookmark = useSettingsStore((s) => s.bookmarks.find((b) => b.placeId === placeId));
   const { data: details, isLoading: detailsLoading } = usePrayerDetails(placeId);
@@ -79,8 +79,8 @@ export default function TimetablePage() {
   const today = dayjs();
   const rangeLabel =
     view === 'week'
-      ? `${start.locale(language).format('D MMM')} – ${end.locale(language).format('D MMM YYYY')}`
-      : start.locale(language).format('MMMM YYYY');
+      ? `${localDate(start).format('D MMM')} – ${localDate(end).format('D MMM YYYY')}`
+      : localDate(start).format('MMMM YYYY');
 
   return (
     <div className="flex min-h-dvh flex-col bg-background print:bg-white">
@@ -167,7 +167,7 @@ export default function TimetablePage() {
                     )}
                   >
                     <td className="whitespace-nowrap px-3 py-1.5">
-                      <span className="tabular-nums">{date.locale(language).format('ddd D MMM')}</span>
+                      <span className="tabular-nums">{localDate(date).format('ddd D MMM')}</span>
                     </td>
                     {COLUMNS.map((key) => {
                       const own = mosqueTime(key, friday);
@@ -176,12 +176,12 @@ export default function TimetablePage() {
                           {isLoading ? (
                             <Skeleton className="mx-auto h-4 w-14" />
                           ) : (
-                            <span className="block leading-tight">{calc?.[key] ?? '—'}</span>
+                            <span className="block leading-tight">{formatTimeString(calc?.[key]) || '—'}</span>
                           )}
                           {own && (
                             <span className="block text-[11px] font-semibold leading-tight text-primary print:text-black">
                               {friday && key === 'dhuhr' ? `${t('prayer.jummah')} ` : ''}
-                              {own}
+                              {formatTimeString(own)}
                             </span>
                           )}
                         </td>

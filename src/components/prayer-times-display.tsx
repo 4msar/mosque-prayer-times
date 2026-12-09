@@ -1,7 +1,7 @@
 import { PrayerIcon } from '@/components/prayer-icon';
 import { useNow } from '@/hooks/use-now';
 import { prayerKeyLabel, useI18n } from '@/i18n';
-import { buildSchedule, formatCountdown, PRAYER_NAMES } from '@/lib/prayer-schedule';
+import { buildSchedule, PRAYER_NAMES } from '@/lib/prayer-schedule';
 import { cn } from '@/lib/utils';
 import type { AdhanTimes, PrayerTimes } from '@/types';
 
@@ -16,7 +16,7 @@ export const PrayerTimesDisplay = ({
   calculatedAdhan?: PrayerTimes | null;
   kind?: 'iqamah' | 'adhan';
 }) => {
-  const { t } = useI18n();
+  const { t, formatCountdown, formatTimeString } = useI18n();
   const now = useNow(1000);
   const { entries, next, friday } = buildSchedule(prayerTimes, now);
 
@@ -93,7 +93,7 @@ export const PrayerTimesDisplay = ({
                     isNext ? 'text-lg' : !isPast && 'text-foreground'
                   )}
                 >
-                  {time || '—'}
+                  {formatTimeString(time) || '—'}
                 </span>
                 {adhan && (
                   <p
@@ -102,7 +102,7 @@ export const PrayerTimesDisplay = ({
                       isNext ? 'text-primary-foreground/85' : 'text-muted-foreground'
                     )}
                   >
-                    {mosqueAdhan ? t('prayer.adhan') : t('prayer.calculatedAdhan')} {adhan}
+                    {mosqueAdhan ? t('prayer.adhan') : t('prayer.calculatedAdhan')} {formatTimeString(adhan)}
                   </p>
                 )}
               </div>
@@ -115,8 +115,8 @@ export const PrayerTimesDisplay = ({
           <PrayerIcon prayer="jummah" className="h-3.5 w-3.5" />
           {t('prayer.fridaysOnly', { prayer: t(prayerKeyLabel('jummah')) })}
           <span className="ml-auto font-medium tabular-nums text-foreground">
-            {prayerTimes.jummah}
-            {kind === 'iqamah' && adhanTimes?.jummah && ` · ${t('prayer.adhan')} ${adhanTimes.jummah}`}
+            {formatTimeString(prayerTimes.jummah)}
+            {kind === 'iqamah' && adhanTimes?.jummah && ` · ${t('prayer.adhan')} ${formatTimeString(adhanTimes.jummah)}`}
           </span>
         </p>
       )}

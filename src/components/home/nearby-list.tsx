@@ -1,6 +1,9 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { distanceInMeters, formatDistance, formatRadius, type LatLng } from '@/lib/geo';
+import { JourneyLine } from '@/components/home/journey-line';
+import { PrayerIcon } from '@/components/prayer-icon';
+import { prayerKeyLabel, useI18n } from '@/i18n';
+import type { JamaahInfo } from '@/lib/next-jamaah';
 import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/settings-store';
 import { useUiStore } from '@/store/ui-store';
@@ -44,98 +47,124 @@ const StateMessage = ({
 export const EmptyNearby = () => {
   const { radius, setRadius } = useSettingsStore();
   const setSettingsOpen = useUiStore((s) => s.setSettingsOpen);
+  const { t, formatRadius } = useI18n();
   const next = RADIUS_STEPS.find((r) => r > radius);
 
   return (
-    <StateMessage icon={SearchX} title={`No mosques within ${formatRadius(radius)}`}>
+    <StateMessage icon={SearchX} title={t('nearby.empty', { radius: formatRadius(radius) })}>
       <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-        {next
-          ? 'Widen the search radius or search another area.'
-          : 'Try searching another area or moving the map.'}
+        {next ? t('nearby.emptyWiden') : t('nearby.emptyMove')}
       </p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        {next && <Button onClick={() => setRadius(next)}>Widen to {formatRadius(next)}</Button>}
+        {next && (
+          <Button onClick={() => setRadius(next)}>
+            {t('nearby.widen', { radius: formatRadius(next) })}
+          </Button>
+        )}
         <Button variant="outline" onClick={() => setSettingsOpen(true)}>
           <Settings2 aria-hidden />
-          Settings
+          {t('settings.title')}
         </Button>
       </div>
     </StateMessage>
   );
 };
 
-export const NoLocation = ({ onPickOnMap }: { onPickOnMap: () => void }) => (
-  <StateMessage icon={MapPinOff} title="We couldn't find your location">
-    <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-      Allow location access in your browser, search for a place above, or pick a spot on the map.
-    </p>
-    <Button className="mt-4" onClick={onPickOnMap}>
-      Pick on map
-    </Button>
-  </StateMessage>
-);
+export const NoLocation = ({ onPickOnMap }: { onPickOnMap: () => void }) => {
+  const { t } = useI18n();
+  return (
+    <StateMessage icon={MapPinOff} title={t('nearby.noLocation')}>
+      <p className="mt-1 max-w-xs text-sm text-muted-foreground">{t('nearby.noLocationHint')}</p>
+      <Button className="mt-4" onClick={onPickOnMap}>
+        {t('settings.pickOnMap')}
+      </Button>
+    </StateMessage>
+  );
+};
 
-export const ErrorNearby = ({ onRetry }: { onRetry: () => void }) => (
-  <StateMessage icon={SearchX} title="Couldn't load nearby mosques">
-    <Button variant="outline" className="mt-4" onClick={onRetry}>
-      <RefreshCw aria-hidden />
-      Try again
-    </Button>
-  </StateMessage>
-);
+export const ErrorNearby = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useI18n();
+  return (
+    <StateMessage icon={SearchX} title={t('nearby.loadFailed')}>
+      <Button variant="outline" className="mt-4" onClick={onRetry}>
+        <RefreshCw aria-hidden />
+        {t('nearby.tryAgain')}
+      </Button>
+    </StateMessage>
+  );
+};
+
+export interface NearbyRow {
+  place: google.maps.places.Place;
+  distance: number | null;
+  info: JamaahInfo | null;
+}
 
 interface NearbyListProps {
-  places: google.maps.places.Place[];
-  origin: LatLng | null;
+  rows: NearbyRow[];
   selectedId?: string;
   onSelect: (place: google.maps.places.Place) => void;
 }
 
-export const NearbyList = ({ places, origin, selectedId, onSelect }: NearbyListProps) => (
-  <ul className="divide-y">
-    {places.map((place) => {
-      const loc = place.location;
-      const distance =
-        origin && loc
-          ? distanceInMeters(origin, { latitude: loc.lat(), longitude: loc.lng() })
-          : null;
-      const selected = place.id === selectedId;
-      return (
-        <li key={place.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(place)}
-            aria-current={selected ? 'true' : undefined}
-            className={cn(
-              'flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:-outline-offset-2',
-              selected && 'bg-accent hover:bg-accent'
-            )}
-          >
-            <span
+export const NearbyList = ({ rows, selectedId, onSelect }: NearbyListProps) => {
+  const { t, formatDistance, formatTime } = useI18n();
+  return (
+    <ul className="divide-y">
+      {rows.map(({ place, distance, info }) => {
+        const selected = place.id === selectedId;
+        return (
+          <li key={place.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(place)}
+              aria-current={selected ? 'true' : undefined}
               className={cn(
-                'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
-                selected ? 'bg-primary text-primary-foreground' : 'bg-accent text-accent-foreground'
+                'flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:-outline-offset-2',
+                selected && 'bg-accent hover:bg-accent'
               )}
             >
-              <Mosque className="h-5 w-5" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{place.displayName}</span>
-              {place.formattedAddress && (
-                <span className="block truncate text-xs text-muted-foreground">
-                  {place.formattedAddress}
-                </span>
-              )}
-            </span>
-            {distance !== null && (
-              <span className="shrink-0 text-sm font-medium tabular-nums text-muted-foreground">
-                {formatDistance(distance)}
+              <span
+                className={cn(
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                  selected ? 'bg-primary text-primary-foreground' : 'bg-accent text-accent-foreground'
+                )}
+              >
+                {info ? (
+                  <PrayerIcon prayer={info.key} className="h-5 w-5" />
+                ) : (
+                  <Mosque className="h-5 w-5" aria-hidden />
+                )}
               </span>
-            )}
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-          </button>
-        </li>
-      );
-    })}
-  </ul>
-);
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{place.displayName}</span>
+                {info ? (
+                  <JourneyLine info={info} />
+                ) : (
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {place.formattedAddress ?? t('nearby.noJamaah')}
+                  </span>
+                )}
+              </span>
+              <span className="shrink-0 text-right">
+                {info && (
+                  <span className="block text-sm font-semibold tabular-nums">
+                    <span className="mr-1 text-xs font-normal text-muted-foreground">
+                      {t(prayerKeyLabel(info.key))}
+                    </span>
+                    {formatTime(info.at)}
+                  </span>
+                )}
+                {distance !== null && (
+                  <span className="block text-xs tabular-nums text-muted-foreground">
+                    {formatDistance(distance)}
+                  </span>
+                )}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};

@@ -22,14 +22,17 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useT } from '@/i18n';
+import { useI18n, useT } from '@/i18n';
+import { PREP_OPTIONS, type TravelMode } from '@/lib/journey';
 import { ALADHAN_METHODS, ALADHAN_SCHOOLS } from '@/services/aladhan';
 import { useSettingsStore, type RankPreference, type ThemePreference } from '@/store/settings-store';
 import { useUiStore } from '@/store/ui-store';
 import {
   ArrowUpDown,
   Bell,
+  Car,
   Clock,
+  Footprints,
   MapPin,
   Moon,
   Settings2,
@@ -45,15 +48,23 @@ import { SegmentedControl, SettingsRow, SettingsSection } from './settings/setti
 
 const RADIUS_PRESETS = [100, 500, 1000, 2000];
 
-const formatRadius = (r: number) => (r >= 1000 ? `${r / 1000} km` : `${r} m`);
-
 const TAB_TRIGGER =
   'flex min-h-9 flex-1 gap-1.5 rounded-md px-2 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm';
 
 function GeneralTab({ onPickOnMap }: { onPickOnMap: () => void }) {
-  const t = useT();
-  const { radius, setRadius, rankPreference, setRankPreference, theme, setTheme } =
-    useSettingsStore();
+  const { t, formatRadius } = useI18n();
+  const {
+    radius,
+    setRadius,
+    rankPreference,
+    setRankPreference,
+    theme,
+    setTheme,
+    travelMode,
+    setTravelMode,
+    prepMinutes,
+    setPrepMinutes,
+  } = useSettingsStore();
 
   return (
     <div className="space-y-6">
@@ -115,6 +126,28 @@ function GeneralTab({ onPickOnMap }: { onPickOnMap: () => void }) {
               { value: 'DISTANCE', label: t('settings.sort.distance'), icon: ArrowUpDown },
               { value: 'POPULARITY', label: t('settings.sort.popularity'), icon: Star },
             ]}
+          />
+        </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection title={t('journey.section')} footer={t('journey.estimate')}>
+        <SettingsRow label={t('journey.mode')} hint={t('journey.modeHint')} stacked>
+          <SegmentedControl<TravelMode>
+            label={t('journey.mode')}
+            value={travelMode}
+            onChange={setTravelMode}
+            options={[
+              { value: 'walk', label: t('journey.modeWalk'), icon: Footprints },
+              { value: 'drive', label: t('journey.modeDrive'), icon: Car },
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow label={t('journey.prep')} hint={t('journey.prepHint')} stacked>
+          <SegmentedControl<number>
+            label={t('journey.prep')}
+            value={prepMinutes}
+            onChange={setPrepMinutes}
+            options={PREP_OPTIONS.map((n) => ({ value: n, label: t('journey.prepOption', { n }) }))}
           />
         </SettingsRow>
       </SettingsSection>

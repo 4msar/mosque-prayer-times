@@ -4,6 +4,7 @@ import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
+import { useI18n } from '@/i18n';
 
 export default function MosqueDetailsPage() {
   useMapsLibrary('maps');
@@ -16,12 +17,13 @@ export default function MosqueDetailsPage() {
     longitude?: number;
   } | null;
 
+  const { t } = useI18n();
   const { data: place } = useMosqueDetails(placeId ?? null);
   const title = routeState?.name ?? place?.displayName ?? undefined;
 
   useEffect(() => {
-    document.title = `${title ?? 'Mosque Details'} - Prayer Times`;
-  }, [title]);
+    document.title = `${title ?? t('header.mosqueDetails')} - ${t('app.name')}`;
+  }, [title, t]);
 
   if (!placeId) return null;
 

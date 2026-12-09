@@ -1,4 +1,5 @@
-import { detectLanguage, type Language } from '@/i18n/languages';
+import { detectLanguage, isLanguage, type Language } from '@/i18n/languages';
+import type { TravelMode } from '@/lib/journey';
 import { DEFAULT_ALADHAN_SETTINGS, type AladhanSettings } from '@/services/aladhan';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -20,6 +21,8 @@ export type RankPreference = 'DISTANCE' | 'POPULARITY';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+export type ListSort = 'jamaah' | 'distance';
+
 interface SettingsState {
   radius: number;
   rankPreference: RankPreference;
@@ -30,6 +33,9 @@ interface SettingsState {
   language: Language;
   myMosqueId: string | null;
   reminders: ReminderSettings;
+  travelMode: TravelMode;
+  prepMinutes: number;
+  listSort: ListSort;
   setRadius: (radius: number) => void;
   setRankPreference: (pref: RankPreference) => void;
   setTheme: (theme: ThemePreference) => void;
@@ -41,6 +47,9 @@ interface SettingsState {
   setLanguage: (language: Language) => void;
   setMyMosque: (placeId: string | null) => void;
   setReminders: (settings: Partial<ReminderSettings>) => void;
+  setTravelMode: (mode: TravelMode) => void;
+  setPrepMinutes: (minutes: number) => void;
+  setListSort: (sort: ListSort) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -55,6 +64,9 @@ export const useSettingsStore = create<SettingsState>()(
       language: detectLanguage(),
       myMosqueId: null,
       reminders: { enabled: false, minutesBefore: 10 },
+      travelMode: 'walk' as TravelMode,
+      prepMinutes: 5,
+      listSort: 'jamaah' as ListSort,
 
       setRadius: (radius) => set({ radius }),
       setRankPreference: (rankPreference) => set({ rankPreference }),
@@ -77,15 +89,21 @@ export const useSettingsStore = create<SettingsState>()(
       setMyMosque: (myMosqueId) => set({ myMosqueId }),
       setReminders: (settings) =>
         set((state) => ({ reminders: { ...state.reminders, ...settings } })),
+      setTravelMode: (travelMode) => set({ travelMode }),
+      setPrepMinutes: (prepMinutes) => set({ prepMinutes }),
+      setListSort: (listSort) => set({ listSort }),
     }),
     {
       name: 'mpt-settings',
-      version: 1,
+      version: 2,
       migrate: (persisted, version) => {
         const state = persisted as Partial<SettingsState> & { darkMode?: boolean };
         if (version < 1 && state && !state.theme) {
           state.theme = state.darkMode ? 'dark' : 'system';
           delete state.darkMode;
+        }
+        if (version < 2 && state && !isLanguage(state.language)) {
+          state.language = 'en';
         }
         return state as SettingsState;
       },

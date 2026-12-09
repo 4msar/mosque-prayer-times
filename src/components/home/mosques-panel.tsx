@@ -4,23 +4,24 @@ import {
   NearbyList,
   NearbyListSkeleton,
   NoLocation,
+  type NearbyRow,
 } from '@/components/home/nearby-list';
+import { SortToggle } from '@/components/home/sort-toggle';
 import { NextPrayerCard } from '@/components/home/next-prayer-card';
 import { Button } from '@/components/ui/button';
-import { formatRadius, type LatLng } from '@/lib/geo';
+import { useI18n } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import { LocateOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export interface MosquesPanelProps {
-  places: google.maps.places.Place[];
+  rows: NearbyRow[];
   isLoading: boolean;
   error: Error | null;
   onRetry: () => void;
   hasLocation: boolean;
   locating?: boolean;
   locationDenied: boolean;
-  origin: LatLng | null;
   selectedId?: string;
   onSelect: (place: google.maps.places.Place) => void;
   onPickOnMap: () => void;
@@ -37,22 +38,27 @@ export const PanelHeading = ({
   action?: ReactNode;
 }) => {
   const radius = useSettingsStore((s) => s.radius);
+  const { t, formatRadius } = useI18n();
   return (
     <div className="flex items-center gap-2 px-4">
-      <h2 className="text-base font-semibold">Nearby mosques</h2>
+      <h2 className="text-base font-semibold">{t('nearby.title')}</h2>
       <p className="ml-auto text-xs text-muted-foreground" aria-live="polite">
-        {isLoading ? 'Searching…' : `${count} within ${formatRadius(radius)}`}
+        {isLoading
+          ? t('nearby.searching')
+          : t('nearby.count', { count, radius: formatRadius(radius) })}
       </p>
       {action}
     </div>
   );
 };
 
-export const LocationDeniedNotice = ({ onPickOnMap }: { onPickOnMap: () => void }) => (
+export const LocationDeniedNotice = ({ onPickOnMap }: { onPickOnMap: () => void }) => {
+  const { t } = useI18n();
+  return (
   <div className="mx-4 flex items-center gap-3 rounded-lg bg-warning py-1 pl-3 pr-1 text-sm text-warning-foreground">
     <LocateOff className="h-4 w-4 shrink-0" aria-hidden />
     <p className="min-w-0 flex-1 py-1.5 text-xs">
-      <span className="font-semibold">Location blocked.</span> Showing an approximate area.
+      <span className="font-semibold">{t('nearby.locationBlocked')}</span> {t('nearby.approximate')}
     </p>
     <Button
       size="sm"
@@ -60,31 +66,33 @@ export const LocationDeniedNotice = ({ onPickOnMap }: { onPickOnMap: () => void 
       onClick={onPickOnMap}
       className="shrink-0 text-warning-foreground hover:bg-warning-foreground/10 hover:text-warning-foreground"
     >
-      Pick on map
+      {t('settings.pickOnMap')}
     </Button>
   </div>
-);
+  );
+};
 
 export const PanelBody = (props: MosquesPanelProps) => {
-  const { places, isLoading, error, onRetry, hasLocation, onPickOnMap } = props;
+  const { rows, isLoading, error, onRetry, hasLocation, onPickOnMap } = props;
   if (props.locating) return <NearbyListSkeleton />;
   if (!hasLocation) return <NoLocation onPickOnMap={onPickOnMap} />;
-  if (isLoading && places.length === 0) return <NearbyListSkeleton />;
+  if (isLoading && rows.length === 0) return <NearbyListSkeleton />;
   if (error) return <ErrorNearby onRetry={onRetry} />;
-  if (places.length === 0) return <EmptyNearby />;
+  if (rows.length === 0) return <EmptyNearby />;
   return (
     <NearbyList
-      places={places}
-      origin={props.origin}
+      rows={rows}
       selectedId={props.selectedId}
       onSelect={props.onSelect}
     />
   );
 };
 
-export const MosquesPanel = (props: MosquesPanelProps) => (
+export const MosquesPanel = (props: MosquesPanelProps) => {
+  const { t } = useI18n();
+  return (
   <aside
-    aria-label="Nearby mosques"
+    aria-label={t('nearby.title')}
     className="flex w-96 shrink-0 flex-col border-r bg-card lg:w-[26rem]"
   >
     <div className="space-y-3 border-b py-4">
@@ -92,12 +100,14 @@ export const MosquesPanel = (props: MosquesPanelProps) => (
       {props.locationDenied && props.hasLocation && (
         <LocationDeniedNotice onPickOnMap={props.onPickOnMap} />
       )}
-      <PanelHeading count={props.places.length} isLoading={props.isLoading || !!props.locating} />
+      <PanelHeading count={props.rows.length} isLoading={props.isLoading || !!props.locating} />
+      {props.rows.length > 1 && <SortToggle className="mx-4" />}
     </div>
     <div className="min-h-0 flex-1 overflow-y-auto">
       <PanelBody {...props} />
     </div>
   </aside>
-);
+  );
+};
 
 MosquesPanel.Summary = NextPrayerCard;

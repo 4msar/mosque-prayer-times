@@ -1,5 +1,6 @@
 import { useResolvedTheme } from '@/hooks/use-theme';
 import type { LatLng } from '@/lib/geo';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useEffect, useRef } from 'react';
@@ -15,6 +16,8 @@ export const PlaceSearch = ({ onSelect, className }: PlaceSearchProps) => {
   const elementRef = useRef<google.maps.places.PlaceAutocompleteElement | null>(null);
   const onSelectRef = useRef(onSelect);
   const theme = useResolvedTheme();
+  const { t } = useI18n();
+  const label = t('map.searchPlace');
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -23,8 +26,6 @@ export const PlaceSearch = ({ onSelect, className }: PlaceSearchProps) => {
   useEffect(() => {
     if (!placesLib || !containerRef.current) return;
     const el = new placesLib.PlaceAutocompleteElement({});
-    el.setAttribute('placeholder', 'Search a place or area');
-    el.setAttribute('aria-label', 'Search a place or area');
     el.className = 'place-search';
 
     const handleSelect = async (event: Event) => {
@@ -45,6 +46,11 @@ export const PlaceSearch = ({ onSelect, className }: PlaceSearchProps) => {
       elementRef.current = null;
     };
   }, [placesLib]);
+
+  useEffect(() => {
+    elementRef.current?.setAttribute('placeholder', label);
+    elementRef.current?.setAttribute('aria-label', label);
+  }, [label, placesLib]);
 
   useEffect(() => {
     if (elementRef.current) elementRef.current.style.colorScheme = theme;

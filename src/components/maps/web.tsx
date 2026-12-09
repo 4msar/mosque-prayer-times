@@ -25,6 +25,11 @@ import { MosquesPanel } from '@/components/home/mosques-panel';
 import { MosquesSheet, SHEET_PEEK } from '@/components/home/mosques-sheet';
 import { Button } from '@/components/ui/button';
 import { distanceInMeters, type LatLng } from '@/lib/geo';
+import { useI18n } from '@/i18n';
+import { useMosquesBatch } from '@/hooks/use-mosques-batch';
+import { useNow } from '@/hooks/use-now';
+import { compareByJamaah, distanceFrom, nextJamaah } from '@/lib/next-jamaah';
+import type { NearbyRow } from '@/components/home/nearby-list';
 import { Hand, RotateCw, WifiOff, X } from 'lucide-react';
 
 const markerImage = '/marker.png';
@@ -45,6 +50,7 @@ export interface SelectedMosque {
 const toLatLng = (l: LatLng) => ({ lat: l.latitude, lng: l.longitude });
 
 export const WebMaps = () => {
+  const { t } = useI18n();
   const map = useMap();
   const isMobile = useIsMobile();
   const theme = useResolvedTheme();
@@ -53,8 +59,17 @@ export const WebMaps = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightedPlaceId = searchParams.get('placeId');
 
-  const { radius, rankPreference, bookmarks, chooseLocationFromMap, setLocationFromMap } =
-    useSettingsStore();
+  const {
+    radius,
+    rankPreference,
+    bookmarks,
+    myMosqueId,
+    chooseLocationFromMap,
+    setLocationFromMap,
+    travelMode,
+    prepMinutes,
+    listSort,
+  } = useSettingsStore();
 
   const [selectedMosque, setSelectedMosque] = useState<SelectedMosque | null>(null);
   const [overlayOpen, setOverlayOpen] = useState(false);
@@ -75,6 +90,27 @@ export const WebMaps = () => {
     radius,
     rankPreference
   );
+
+  const origin = userLocation ?? searchCenter;
+  const now = useNow(30_000);
+  const placeIds = useMemo(() => places.map((p) => p.id), [places]);
+  const { mosques: savedTimes } = useMosquesBatch(placeIds);
+
+  const rows = useMemo<NearbyRow[]>(() => {
+    const prefs = { mode: travelMode, prepMinutes };
+    const list = places.map((place) => {
+      const distance = distanceFrom(
+        origin,
+        place.location ? { latitude: place.location.lat(), longitude: place.location.lng() } : null
+      );
+      return {
+        place,
+        distance,
+        info: nextJamaah(savedTimes[place.id]?.prayerTimes, now, distance, prefs),
+      };
+    });
+    return listSort === 'jamaah' ? [...list].sort(compareByJamaah) : list;
+  }, [places, origin, savedTimes, now, travelMode, prepMinutes, listSort]);
 
   const panTo = useCallback(
     (loc: LatLng, zoom?: number) => {
@@ -169,32 +205,47 @@ export const WebMaps = () => {
 
   const summaryTarget = useMemo(() => {
     if (selectedMosque) return { ...selectedMosque, source: 'selected' as const };
+    const mine = bookmarks.find((b) => b.placeId === myMosqueId);
+    if (mine) return { ...mine, source: 'mine' as const };
+    const nearest = rows
+      .filter((row) => row.info && row.info.status !== 'late')
+      .sort((x, y) => (x.distance ?? Infinity) - (y.distance ?? Infinity))[0];
+    if (nearest) {
+      const { place } = nearest;
+      return {
+        placeId: place.id,
+        name: place.displayName ?? undefined,
+        address: place.formattedAddress ?? undefined,
+        latitude: place.location?.lat(),
+        longitude: place.location?.lng(),
+        source: 'nearest' as const,
+      };
+    }
     const b = bookmarks[0];
-    return b ? { placeId: b.placeId, name: b.name, source: 'bookmark' as const } : null;
-  }, [selectedMosque, bookmarks]);
+    return b ? { ...b, source: 'bookmark' as const } : null;
+  }, [selectedMosque, bookmarks, myMosqueId, rows]);
 
   if (!isOnline) {
     return (
       <div className="flex h-full w-full flex-1 flex-col items-center justify-center gap-4 bg-muted/40 p-6 text-muted-foreground">
         <WifiOff className="h-12 w-12 opacity-50" aria-hidden />
         <div className="text-center">
-          <h2 className="text-lg font-semibold text-foreground">You are offline</h2>
-          <p className="text-sm">Map requires an internet connection.</p>
-          <p className="text-sm">Please reconnect to view nearby mosques.</p>
+          <h2 className="text-lg font-semibold text-foreground">{t('map.offlineTitle')}</h2>
+          <p className="text-sm">{t('map.offlineLine1')}</p>
+          <p className="text-sm">{t('map.offlineLine2')}</p>
         </div>
       </div>
     );
   }
 
   const panelProps = {
-    places,
+    rows,
     isLoading: isLoading && !!searchCenter,
     error,
     onRetry: refetch,
     hasLocation: !!searchCenter,
     locating: !searchCenter && !chooseLocationFromMap,
     locationDenied: permission === 'denied',
-    origin: userLocation ?? searchCenter,
     selectedId: selectedMosque?.placeId,
     onSelect: handlePlaceSelect,
     onPickOnMap: () => setLocationFromMap(true),
@@ -203,10 +254,9 @@ export const WebMaps = () => {
         placeId={summaryTarget.placeId}
         name={summaryTarget.name}
         source={summaryTarget.source}
+        origin={origin}
         coords={
-          'latitude' in summaryTarget &&
-          summaryTarget.latitude !== undefined &&
-          summaryTarget.longitude !== undefined
+          summaryTarget.latitude !== undefined && summaryTarget.longitude !== undefined
             ? { latitude: summaryTarget.latitude, longitude: summaryTarget.longitude }
             : undefined
         }
@@ -237,9 +287,9 @@ export const WebMaps = () => {
           className="h-full w-full"
         >
           {userLocation && (
-            <AdvancedMarker position={toLatLng(userLocation)} title="Your location" zIndex={1}>
+            <AdvancedMarker position={toLatLng(userLocation)} title={t('map.yourLocation')} zIndex={1}>
               <Pin background="#38bdf8" glyphColor="#082f49" borderColor="#0c4a6e">
-                <span className="text-xs font-bold">You</span>
+                <span className="text-xs font-bold">{t('map.you')}</span>
               </Pin>
             </AdvancedMarker>
           )}
@@ -284,7 +334,7 @@ export const WebMaps = () => {
               className="pointer-events-auto flex items-center gap-2 rounded-full bg-foreground/90 py-1 pl-4 pr-1 text-sm text-background shadow-lg backdrop-blur"
             >
               <Hand className="h-4 w-4 shrink-0" aria-hidden />
-              <span>Tap the map to choose a location</span>
+              <span>{t('map.tapToChoose')}</span>
               <Button
                 size="sm"
                 variant="ghost"
@@ -292,7 +342,7 @@ export const WebMaps = () => {
                 className="rounded-full text-background hover:bg-background/15 hover:text-background"
               >
                 <X aria-hidden />
-                Cancel
+                {t('common.cancel')}
               </Button>
             </div>
           ) : (
@@ -302,7 +352,7 @@ export const WebMaps = () => {
                 className="pointer-events-auto rounded-full shadow-lg md:self-center"
               >
                 <RotateCw aria-hidden />
-                Search this area
+                {t('map.searchArea')}
               </Button>
             )
           )}

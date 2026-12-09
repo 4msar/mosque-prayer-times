@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/drawer';
 import { MosqueDetailsContent } from './mosque-details-content';
 import type { MosqueDetailsContentProps } from '@/types';
+import { useI18n } from '@/i18n';
 
 interface MosqueDetailsOverlayProps extends MosqueDetailsContentProps {
   open: boolean;
@@ -31,6 +32,7 @@ export function MosqueDetailsOverlay({
   initialLongitude,
 }: MosqueDetailsOverlayProps) {
   const isMobile = useIsMobile();
+  const { t } = useI18n();
 
   const content = (
     <MosqueDetailsContent
@@ -47,8 +49,8 @@ export function MosqueDetailsOverlay({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[90svh]">
           <DrawerHeader className="sr-only">
-            <DrawerTitle>{initialName ?? 'Mosque Details'}</DrawerTitle>
-            <DrawerDescription>Prayer times and mosque information</DrawerDescription>
+            <DrawerTitle>{initialName ?? t('header.mosqueDetails')}</DrawerTitle>
+            <DrawerDescription>{t('details.overlayDescription')}</DrawerDescription>
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2">
             {content}
@@ -63,11 +65,9 @@ export function MosqueDetailsOverlay({
       <DialogContent className="no-scrollbar max-h-[90vh] max-w-lg gap-3 overflow-y-auto p-5 pt-4">
         <DialogHeader className="min-h-8 justify-center pr-10 text-left">
           <DialogTitle className="text-sm font-medium text-muted-foreground">
-            Mosque details
+            {t('header.mosqueDetails')}
           </DialogTitle>
-          <DialogDescription className="sr-only">
-            Prayer times and information for {initialName ?? 'this mosque'}
-          </DialogDescription>
+          <DialogDescription className="sr-only">{t('details.overlayDescription')}</DialogDescription>
         </DialogHeader>
         {content}
       </DialogContent>

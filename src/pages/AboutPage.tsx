@@ -2,17 +2,22 @@ import { Header } from '@/components/layouts';
 import { Mosque, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
+import { RichText } from '@/components/rich-text';
+import { useI18n, usePageContent } from '@/i18n';
 
 const APP_VERSION = '1.0.0';
 
 export default function AboutPage() {
+  const { about, copyright } = usePageContent();
+  const { t, fill } = useI18n();
+
   useEffect(() => {
-    document.title = 'About - Prayer Times';
-  }, []);
+    document.title = `${about.title} - ${t('app.name')}`;
+  }, [about.title, t]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <Header title="About" />
+      <Header title={about.title} />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 space-y-8">
         {/* App identity */}
@@ -21,13 +26,11 @@ export default function AboutPage() {
             <Mosque className="h-10 w-10" aria-hidden />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Mosque Prayer Times</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Version {APP_VERSION}</p>
+            <h2 className="text-2xl font-bold text-foreground">{t('app.name')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{fill(about.version, { version: APP_VERSION })}</p>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">
-            Find nearby mosques and get accurate prayer times based on your location. Built for
-            Muslims who want a fast, simple, and reliable way to stay on schedule with their daily
-            prayers.
+            {about.intro}
           </p>
         </div>
 
@@ -36,18 +39,10 @@ export default function AboutPage() {
         {/* Features */}
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Features
+            {about.featuresTitle}
           </h3>
           <ul className="space-y-2 text-sm text-foreground/85">
-            {[
-              'Find mosques near your current location',
-              'View accurate prayer times for each mosque',
-              'Bookmark your favourite mosques',
-              'Sort by distance or popularity',
-              'Adjustable search radius',
-              'Light, dark and system themes',
-              'Works as an installable PWA',
-            ].map((feature) => (
+            {about.features.map((feature) => (
               <li key={feature} className="flex items-start gap-2">
                 <span className="mt-1.75 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 {feature}
@@ -61,13 +56,10 @@ export default function AboutPage() {
         {/* Data sources */}
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Data Sources
+            {about.dataTitle}
           </h3>
           <p className="text-sm text-foreground/85 leading-relaxed">
-            Mosque locations and details are powered by the{' '}
-            <span className="font-medium text-primary">Google Places API</span>. Prayer times are
-            calculated using established Islamic astronomical methods via the{' '}
-            <span className="font-medium text-primary">Aladhan Prayer Times API</span>.
+            <RichText text={about.data} />
           </p>
         </section>
 
@@ -76,44 +68,44 @@ export default function AboutPage() {
         {/* Legal */}
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Legal &amp; Support
+            {about.legalTitle}
           </h3>
           <div className="flex flex-col gap-2">
             <Link
               to="/privacy"
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              Privacy Policy
+              {about.privacy}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </Link>
             <Link
               to="/terms"
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              Terms of Service
+              {about.terms}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </Link>
             <Link
               to="/support"
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              Support &amp; Contribute
+              {about.support}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </Link>
-            <Link
-              to="mailto:contact@mpt.life"
+            <a
+              href="mailto:contact@mpt.life"
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              Email Support
+              {about.email}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
-            </Link>
+            </a>
             <a
               href="https://github.com/4msar/mosque-prayer-times"
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              GitHub Repository
+              {about.github}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </a>
           </div>
@@ -122,7 +114,7 @@ export default function AboutPage() {
         <div className="border-t" />
 
         <p className="pb-4 text-center text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} Mosque Prayer Times. All rights reserved.
+          {fill(copyright, { year: new Date().getFullYear() })}
         </p>
       </main>
     </div>

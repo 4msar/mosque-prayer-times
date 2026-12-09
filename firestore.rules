@@ -73,5 +73,21 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    match /reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(
+             ['placeId', 'name', 'type', 'note', 'uid', 'createdAt', 'status'])
+        && request.resource.data.placeId is string
+        && request.resource.data.placeId.size() > 0
+        && request.resource.data.placeId.size() <= 300
+        && request.resource.data.name is string && request.resource.data.name.size() <= 300
+        && request.resource.data.type in ['wrong_pin', 'wrong_times', 'closed', 'other']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'open';
+    }
   }
 }

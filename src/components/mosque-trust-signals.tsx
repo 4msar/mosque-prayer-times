@@ -25,13 +25,13 @@ import { toast } from 'sonner';
 import useSWR from 'swr';
 
 export function FreshnessBadge({ lastUpdated }: { lastUpdated: unknown }) {
-  const { t, fromNow } = useI18n();
+  const { t, fromNow, date: localDate } = useI18n();
   const date = toDate(lastUpdated);
   const stale = !date || dayjs().diff(date, 'day') >= STALE_AFTER_DAYS;
 
   return (
     <span
-      title={date ? dayjs(date).format('D MMM YYYY, hh:mm A') : undefined}
+      title={date ? localDate(date).format('D MMM YYYY, h:mm A') : undefined}
       className={cn(
         'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
         stale
@@ -108,12 +108,12 @@ export function ConfirmTimes({
 }
 
 function RevisionItem({ revision }: { revision: MosqueRevision }) {
-  const { t, fromNow } = useI18n();
+  const { t, fromNow, date: localDate } = useI18n();
   return (
     <li className="rounded-lg border p-3">
       <div className="mb-2 flex items-center justify-between gap-2 text-xs">
         <span className="font-medium">
-          {revision.createdAt ? dayjs(revision.createdAt).format('D MMM YYYY, hh:mm A') : '—'}
+          {revision.createdAt ? localDate(revision.createdAt).format('D MMM YYYY, h:mm A') : '—'}
         </span>
         <span className="text-muted-foreground">
           {revision.createdAt && fromNow(revision.createdAt)}

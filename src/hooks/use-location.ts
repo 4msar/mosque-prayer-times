@@ -1,3 +1,4 @@
+import { translateNow } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -67,22 +68,22 @@ const resolveLocation = async (
       return await getBrowserLocation();
     } catch {
       if (info) {
-        toast.info('Failed to get location, trying to use IP address as fallback');
+        toast.info(translateNow('location.ipFallback'));
       }
     }
   } else if (info) {
-    toast.info('Geolocation is not supported by your browser, trying to use IP address as fallback');
+    toast.info(translateNow('location.unsupported'));
   }
 
   const loc = await getLocationFromIp();
   if (loc) {
     if (info) {
-      toast.success('Location found using IP address');
+      toast.success(translateNow('location.foundByIp'));
     }
     return loc;
   }
 
-  toast.error('Failed to get location, choose a location from the map');
+  toast.error(translateNow('location.failed'));
   onFailure();
   return undefined;
 };

@@ -3,6 +3,7 @@ import { CheckCircle2, Heart, Mail, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo } from 'react';
+import { useI18n, usePageContent } from '@/i18n';
 
 const DEFAULT_PAYMENT_URL =
   'https://buy.polar.sh/polar_cl_1SeeNa4ZXfKkichP73cvNtZ2mKo9gYpITWAZ20gZult';
@@ -32,7 +33,7 @@ function getPaymentConfig(region?: string) {
 
   return {
     url: isBD ? BD_PAYMENT_URL : DEFAULT_PAYMENT_URL,
-    label: `Contribute — ${formattedAmount}`,
+    amount: formattedAmount,
     processor: isBD ? 'SupportKori' : 'International',
   };
 }
@@ -40,29 +41,30 @@ function getPaymentConfig(region?: string) {
 export default function SupportPage() {
   const [searchParams] = useSearchParams();
   const payment = useMemo(() => getPaymentConfig(getLocaleRegion()), []);
+  const { support } = usePageContent();
+  const { t, fill } = useI18n();
 
   const status = searchParams.get('status');
   const pay = searchParams.get('pay');
   const showThankYou = status !== null && pay !== null;
 
   useEffect(() => {
-    document.title = showThankYou ? 'Thank You - Prayer Times' : 'Support - Prayer Times';
-  }, [showThankYou]);
+    document.title = `${showThankYou ? support.thankYouDocTitle : support.title} - ${t('app.name')}`;
+  }, [showThankYou, support, t]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <Header title="Support" />
+      <Header title={support.title} />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 space-y-8">
         {showThankYou && (
           <div className="rounded-xl border border-primary/30 bg-accent p-5 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden />
             <h2 className="mt-3 text-lg font-semibold text-accent-foreground">
-              Thank you for your support!
+              {support.thankYouTitle}
             </h2>
             <p className="mt-2 text-sm text-accent-foreground/90 leading-relaxed">
-              Your contribution helps keep Mosque Prayer Times running and improving. May Allah
-              reward you for your generosity.
+              {support.thankYouBody}
             </p>
           </div>
         )}
@@ -72,10 +74,9 @@ export default function SupportPage() {
             <Heart className="h-8 w-8" aria-hidden />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Support Mosque Prayer Times</h2>
+            <h2 className="text-2xl font-bold text-foreground">{support.heading}</h2>
             <p className="mt-2 max-w-sm text-sm text-muted-foreground leading-relaxed">
-              Mosque Prayer Times is free for everyone. If you find it useful, you can contribute to
-              help cover server costs, API fees, and ongoing development.
+              {support.intro}
             </p>
           </div>
         </div>
@@ -84,15 +85,10 @@ export default function SupportPage() {
 
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Why contribute?
+            {support.whyTitle}
           </h3>
           <ul className="space-y-2 text-sm text-foreground/85">
-            {[
-              'Keep the app free and ad-free for the community',
-              'Cover Google Places and prayer times API costs',
-              'Fund new features and improvements',
-              'Support maintenance and bug fixes',
-            ].map((item) => (
+            {support.why.map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span className="mt-1.75 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 {item}
@@ -105,19 +101,18 @@ export default function SupportPage() {
 
         <section className="space-y-4">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Contribute via payment
+            {support.payTitle}
           </h3>
           <p className="text-sm text-foreground/85 leading-relaxed">
-            Purchase an MPT Life premium subscription to support the project. Payments are processed
-            securely through {payment.processor}.
+            {fill(support.payBody, { processor: payment.processor })}
           </p>
           <Button asChild className="w-full" size="lg">
             <a href={payment.url} target="_blank" rel="noopener noreferrer">
-              {payment.label}
+              {fill(support.contribute, { amount: payment.amount })}
             </a>
           </Button>
           <p className="text-center text-xs text-muted-foreground">
-            You will be redirected to a secure checkout page.
+            {support.redirect}
           </p>
         </section>
 
@@ -125,7 +120,7 @@ export default function SupportPage() {
 
         <section className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Other ways to help
+            {support.otherTitle}
           </h3>
           <div className="flex flex-col gap-2">
             <a
@@ -134,7 +129,7 @@ export default function SupportPage() {
             >
               <span className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" aria-hidden />
-                Email us with feedback
+                {support.emailFeedback}
               </span>
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </a>
@@ -144,14 +139,14 @@ export default function SupportPage() {
               rel="noopener noreferrer"
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
-              Contribute on GitHub
+              {support.github}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </a>
           </div>
         </section>
 
         <p className="pb-4 text-center text-xs text-muted-foreground">
-          Contributions are voluntary and do not affect access to app features.
+          {support.footnote}
         </p>
       </main>
     </div>

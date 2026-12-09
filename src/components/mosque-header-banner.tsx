@@ -1,7 +1,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MosqueDetailsContentProps } from '@/types';
-import { useT } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import useSWR from 'swr';
 import { Bookmark, ExternalLink, MapPin, Mosque, Phone, Star } from 'lucide-react';
@@ -15,7 +15,7 @@ export const MosqueHeaderBanner = ({
   initialDetails: Partial<MosqueDetailsContentProps>;
 }) => {
   const { addBookmark, removeBookmark, isBookmarked } = useSettingsStore();
-  const t = useT();
+  const { t, formatNumber } = useI18n();
   const mosqueName = mosqueDetails.displayName ?? initialDetails.initialName;
   const mosqueAddress = mosqueDetails.formattedAddress ?? initialDetails.initialAddress;
   const placeId = mosqueDetails.id;
@@ -84,16 +84,16 @@ export const MosqueHeaderBanner = ({
                   openNow ? 'bg-emerald-300' : 'bg-red-300'
                 )}
               />
-              {openNow ? 'Open now' : 'Closed now'}
+              {openNow ? t('details.openNow') : t('details.closedNow')}
             </span>
             )}
             {rating !== undefined && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
                 <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden />
-                <span className="sr-only">Rating</span>
-                {rating.toFixed(1)}
+                <span className="sr-only">{t('details.rating')}</span>
+                {formatNumber(rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                 {totalRatings && (
-                  <span className="text-white/70">({totalRatings.toLocaleString()})</span>
+                  <span className="text-white/70">({formatNumber(totalRatings, { useGrouping: true })})</span>
                 )}
               </span>
             )}

@@ -7,7 +7,7 @@ import { useSettingsStore } from '@/store/settings-store';
 import type { IqamahTimes, MosqueDetailsContentProps, PrayerDetails, PrayerTimes } from '@/types';
 import dayjs from '@/lib/dayjs';
 import { Timestamp } from 'firebase/firestore';
-import { AlertCircle, CalendarDays, Clock, ExternalLink, Pencil, TriangleAlert } from 'lucide-react';
+import { AlertCircle, CalendarDays, QrCode, Clock, ExternalLink, Pencil, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { MosqueHeaderBanner } from './mosque-header-banner';
@@ -149,6 +149,23 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
               <Link to={`/mosque/${placeId}/timetable`}>
                 <CalendarDays className="h-3 w-3" />
                 {t('details.timetable')}
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1.5 px-2 text-xs text-primary hover:text-primary"
+            >
+              <Link
+                to={`/mosque/${placeId}/qr`}
+                state={{
+                  name: mosqueDetails?.displayName ?? initialDetails.initialName,
+                  address: mosqueDetails?.formattedAddress ?? initialDetails.initialAddress,
+                }}
+              >
+                <QrCode className="h-3 w-3" />
+                {t('details.qrCode')}
               </Link>
             </Button>
           {!isEditing && (

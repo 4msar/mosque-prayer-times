@@ -10,6 +10,7 @@ import SupportPage from '@/pages/SupportPage';
 import BookmarksPage from '@/pages/BookmarksPage';
 import { useApplyTheme, useResolvedTheme } from '@/hooks/use-theme';
 import TimetablePage from '@/pages/TimetablePage';
+import MosqueQrPage from '@/pages/MosqueQrPage';
 import { PrayerReminderScheduler } from '@/components/prayer-reminder-scheduler';
 import { DocumentLanguage } from '@/components/document-language';
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '';
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/mosque/:placeId" element={<MosqueDetailsPage />} />
           <Route path="/mosque/:placeId/timetable" element={<TimetablePage />} />
+          <Route path="/mosque/:placeId/qr" element={<MosqueQrPage />} />
           <Route path="/bookmarks" element={<BookmarksPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

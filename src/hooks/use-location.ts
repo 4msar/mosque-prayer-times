@@ -39,63 +39,76 @@ const getLocationFromIp = async (): Promise<Location | undefined> => {
   }
 };
 
-export const useGetLocation = () => {
-  const [location, setLocation] = useState<Location>();
-  const { setLocationFromMap } = useSettingsStore();
-
-  const getLocation = useCallback((info = false) => {
-    if (!('geolocation' in navigator)) {
-      if (info) {
-        toast.info(
-          'Geolocation is not supported by your browser, trying to use IP address as fallback'
-        );
-      }
-      getLocationFromIp().then((loc) => {
-        if (loc) {
-          setLocation(loc);
-        } else {
-          toast.error('Failed to get location, choose a location from the map');
-          setLocationFromMap(true);
-        }
-      });
-      return;
-    }
-
+const getBrowserLocation = () =>
+  new Promise<Location>((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
+      (position) =>
+        resolve({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy,
           timestamp: position.timestamp,
-        });
-      },
-      async () => {
-        if (info) {
-          toast.info('Failed to get location, trying to use IP address as fallback');
-        }
-        const loc = await getLocationFromIp();
-        if (loc) {
-          setLocation(loc);
-          if (info) {
-            toast.success('Location found using IP address');
-          }
-        } else {
-          toast.error('Failed to get location, choose a location from the map');
-          setLocationFromMap(true);
-        }
-      },
+        }),
+      reject,
       {
         enableHighAccuracy: true,
         timeout: 5000,
         maximumAge: 0,
       }
     );
-  }, []);
+  });
+
+const resolveLocation = async (
+  info: boolean,
+  onFailure: () => void
+): Promise<Location | undefined> => {
+  if ('geolocation' in navigator) {
+    try {
+      return await getBrowserLocation();
+    } catch {
+      if (info) {
+        toast.info('Failed to get location, trying to use IP address as fallback');
+      }
+    }
+  } else if (info) {
+    toast.info('Geolocation is not supported by your browser, trying to use IP address as fallback');
+  }
+
+  const loc = await getLocationFromIp();
+  if (loc) {
+    if (info) {
+      toast.success('Location found using IP address');
+    }
+    return loc;
+  }
+
+  toast.error('Failed to get location, choose a location from the map');
+  onFailure();
+  return undefined;
+};
+
+export const useGetLocation = () => {
+  const [location, setLocation] = useState<Location>();
+  const { setLocationFromMap } = useSettingsStore();
+
+  const getLocation = useCallback(
+    async (info = false) => {
+      const loc = await resolveLocation(info, () => setLocationFromMap(true));
+      if (loc) setLocation(loc);
+      return loc;
+    },
+    [setLocationFromMap]
+  );
 
   useEffect(() => {
-    getLocation();
-  }, [getLocation]);
+    let active = true;
+    resolveLocation(false, () => setLocationFromMap(true)).then((loc) => {
+      if (active && loc) setLocation(loc);
+    });
+    return () => {
+      active = false;
+    };
+  }, [setLocationFromMap]);
 
   return { location, getLocation };
 };

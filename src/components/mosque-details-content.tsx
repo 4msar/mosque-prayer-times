@@ -2,12 +2,11 @@ import { Button } from '@/components/ui/button';
 import { useAladhanPrayerTimes } from '@/hooks/use-aladhan-prayer-times';
 import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { usePrayerDetails } from '@/hooks/use-prayer-details';
-import { defaultPrayerTimes } from '@/services/helpers';
 import { useSettingsStore } from '@/store/settings-store';
-import type { MosqueDetailsContentProps } from '@/types';
+import type { MosqueDetailsContentProps, PrayerTimes } from '@/types';
 import dayjs from '@/lib/dayjs';
 import { Timestamp } from 'firebase/firestore';
-import { Clock, Pencil } from 'lucide-react';
+import { AlertCircle, Clock, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { MosqueHeaderBanner } from './mosque-header-banner';
 import { PrayerTimesDisplay } from './prayer-times-display';
@@ -15,7 +14,11 @@ import { PrayerTimesForm } from './prayer-times-form';
 import { Skeleton } from './ui/skeleton';
 
 export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetailsContentProps) {
-  const { data: mosqueDetails, loading: mosqueDetailsLoading } = useMosqueDetails(placeId);
+  const {
+    data: mosqueDetails,
+    loading: mosqueDetailsLoading,
+    error: mosqueDetailsError,
+  } = useMosqueDetails(placeId);
   const { data: prayerDetails, isLoading: prayerDetailsLoading, mutate } = usePrayerDetails(placeId);
   const { aladhan } = useSettingsStore();
   const [isEditing, setIsEditing] = useState(false);
@@ -29,9 +32,9 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
     !prayerDetails && aladhan.enabled ? mosqueCoords : undefined
   );
 
-  const prayerTimes = prayerDetails?.prayerTimes ?? defaultPrayerTimes;
+  const prayerTimes = prayerDetails?.prayerTimes;
 
-  const handleSaved = ({ prayerTimes: updatedTimes, lastUpdated }: { prayerTimes: typeof prayerTimes; lastUpdated: Date }) => {
+  const handleSaved = ({ prayerTimes: updatedTimes, lastUpdated }: { prayerTimes: PrayerTimes; lastUpdated: Date }) => {
     mutate(
       (current) => ({
         ...(current ?? {
@@ -52,7 +55,7 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
     if (date) {
       return dayjs(date.seconds * 1000);
     }
-    return dayjs(prayerTimes.lastUpdated);
+    return dayjs(prayerTimes?.lastUpdated);
   };
 
   const isLoading = mosqueDetailsLoading || prayerDetailsLoading || (aladhan.enabled && !prayerDetails && aladhanLoading);
@@ -62,6 +65,20 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
       <div className="flex flex-col gap-4 min-h-[260px] items-center justify-center">
         <Skeleton className="h-42 w-full rounded-md mb-4" />
         <Skeleton className="h-full flex-1 min-h-64 w-full rounded-md" />
+      </div>
+    );
+  }
+
+  if (mosqueDetailsError && !mosqueDetails && !prayerDetails) {
+    return (
+      <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 text-center">
+        <AlertCircle className="h-8 w-8 text-red-500" />
+        <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+          Could not load mosque details
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Please check your connection and try again.
+        </p>
       </div>
     );
   }
@@ -96,7 +113,7 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
         </div>
 
         {/* Has prayer times from Firebase and not editing */}
-        {prayerDetails && !isEditing && <PrayerTimesDisplay prayerTimes={prayerTimes} />}
+        {prayerTimes && !isEditing && <PrayerTimesDisplay prayerTimes={prayerTimes} />}
 
         {/* AlAdhan fallback when no Firebase prayer times */}
         {showAladhan && (
@@ -125,7 +142,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
             <PrayerTimesForm
               mosqueDetails={mosqueDetails}
               placeId={placeId}
-              prayerTimes={prayerTimes}
               existsPrayerTimes={false}
               onCancel={() => setIsEditing(false)}
               onSaved={handleSaved}
@@ -142,7 +158,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
             <PrayerTimesForm
               mosqueDetails={mosqueDetails}
               placeId={placeId}
-              prayerTimes={prayerTimes}
               existsPrayerTimes={false}
               onCancel={() => setIsEditing(false)}
               onSaved={handleSaved}

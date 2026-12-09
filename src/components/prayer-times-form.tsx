@@ -2,14 +2,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { db } from '@/services/firebaseConfig';
-import { PRAYER_LABELS, timeRegex } from '@/services/helpers';
+import { emptyPrayerTimes, PRAYER_LABELS, REQUIRED_PRAYERS, timeRegex } from '@/services/helpers';
+import { savePrayerTimes } from '@/services/prayer-times';
 import type { PrayerKey, PrayerTimes } from '@/types';
 import dayjs from '@/lib/dayjs';
-import { doc, setDoc } from 'firebase/firestore';
 import { Loader2, Save, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+
+const isFieldInvalid = (key: PrayerKey, value: string) =>
+  value ? !timeRegex.test(value) : REQUIRED_PRAYERS.includes(key);
+
+const toInputValue = (value: string) =>
+  value ? dayjs(value, ['hh:mm A', 'h:mm A'], true).format('HH:mm') : '';
 
 export const PrayerTimesForm = ({
   mosqueDetails,
@@ -21,43 +26,43 @@ export const PrayerTimesForm = ({
 }: {
   mosqueDetails: google.maps.places.Place;
   placeId: string;
-  prayerTimes: PrayerTimes;
+  prayerTimes?: PrayerTimes;
   existsPrayerTimes: boolean;
   onCancel: () => void;
   onSaved?: (updated: { prayerTimes: PrayerTimes; lastUpdated: Date }) => void;
 }) => {
-  const [formData, setFormData] = useState<PrayerTimes>(prayerTimes);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const initialData = prayerTimes ?? emptyPrayerTimes;
+  const [formData, setFormData] = useState<PrayerTimes>(initialData);
+  const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const invalidFields = PRAYER_LABELS.filter(({ key }) => isFieldInvalid(key, formData[key]));
+  const validationError =
+    submitted && invalidFields.length > 0
+      ? `Please enter a valid time for ${invalidFields.map(({ label }) => label).join(', ')}`
+      : null;
+
   const handleFieldChange = (field: PrayerKey, value: string) => {
-    const finalValue = dayjs(value, 'HH:mm').format('hh:mm A');
-    setFormData((prev) => ({ ...prev, [field]: finalValue }));
-    setValidationError(
-      timeRegex.test(finalValue) ? null : 'Invalid time format. Use H:MM AM/PM (e.g. 5:00 AM)'
-    );
+    const finalValue = value ? dayjs(value, 'HH:mm', true).format('hh:mm A') : '';
+    setFormData((prev) => ({ ...prev, [field]: timeRegex.test(finalValue) ? finalValue : '' }));
   };
 
   const handleSave = async () => {
-    if (validationError) {
-      toast.error(validationError);
-      return;
-    }
+    setSubmitted(true);
+    if (invalidFields.length > 0) return;
+
     try {
       setSaving(true);
       const lastUpdated = new Date();
-      const docRef = doc(db, 'mosques', placeId);
-      await setDoc(docRef, {
-        name: mosqueDetails.displayName,
-        address: mosqueDetails.formattedAddress,
-        latitude: mosqueDetails.location?.lat() ?? 0,
-        longitude: mosqueDetails.location?.lng() ?? 0,
-        prayerTimes: formData,
-        lastUpdated,
+      const updated = { ...formData, lastUpdated: lastUpdated.toISOString() };
+      await savePrayerTimes({
+        placeId,
+        place: mosqueDetails,
+        previous: prayerTimes ?? null,
+        prayerTimes: updated,
       });
       toast.success('Prayer times saved successfully.');
-      setValidationError(null);
-      onSaved?.({ prayerTimes: formData, lastUpdated });
+      onSaved?.({ prayerTimes: updated, lastUpdated });
     } catch (err) {
       console.error('Error saving:', err);
       toast.error('Failed to save prayer times.');
@@ -67,8 +72,8 @@ export const PrayerTimesForm = ({
   };
 
   const handleCancel = () => {
-    setFormData(prayerTimes);
-    setValidationError(null);
+    setFormData(initialData);
+    setSubmitted(false);
     onCancel();
   };
 
@@ -90,16 +95,16 @@ export const PrayerTimesForm = ({
             </Label>
             <Input
               id={`panel-${key}`}
-              value={dayjs(formData[key], 'hh:mm A').format('HH:mm')}
+              value={toInputValue(formData[key])}
               onChange={(e) => handleFieldChange(key, e.target.value)}
               placeholder="05:00 AM"
               type="time"
-              step="1800"
+              required={REQUIRED_PRAYERS.includes(key)}
               min="00:00"
               max="23:59"
               className={cn(
                 'h-8 text-sm w-1/2',
-                validationError && !timeRegex.test(prayerTimes[key])
+                submitted && isFieldInvalid(key, formData[key])
                   ? 'border-red-400 focus-visible:ring-red-400'
                   : ''
               )}
@@ -113,7 +118,7 @@ export const PrayerTimesForm = ({
       <div className="mt-4 flex gap-2">
         <Button
           onClick={handleSave}
-          disabled={saving || !!validationError}
+          disabled={saving}
           className="flex-1 gap-2 bg-green-600 hover:bg-green-700"
           size="sm"
         >

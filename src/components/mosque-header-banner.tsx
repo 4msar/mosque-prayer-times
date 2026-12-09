@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MosqueDetailsContentProps } from '@/types';
 import { useSettingsStore } from '@/store/settings-store';
-import dayjs from '@/lib/dayjs';
+import useSWR from 'swr';
 import { Bookmark, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -30,10 +30,14 @@ export const MosqueHeaderBanner = ({
       });
     }
   };
-  const openNow =
-    mosqueDetails.currentOpeningHours?.periods.some(
-      (period) => period.open.day === dayjs().day()
-    ) ?? false;
+  const hasOpeningHours = Boolean(
+    mosqueDetails.regularOpeningHours ?? mosqueDetails.currentOpeningHours
+  );
+  const { data: openNow } = useSWR(
+    hasOpeningHours ? ['place-open-now', placeId] : null,
+    () => mosqueDetails.isOpen(),
+    { revalidateOnFocus: false, refreshInterval: 60_000 }
+  );
   const rating = mosqueDetails.rating ?? undefined;
   const totalRatings = mosqueDetails.userRatingCount ?? undefined;
   const mapsUrl = mosqueDetails.googleMapsURI ?? undefined;
@@ -97,28 +101,30 @@ export const MosqueHeaderBanner = ({
       {/* Action buttons */}
       <div className="relative mt-4 flex gap-2">
         {mapsUrl && (
-          <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
-            <Button
-              size="sm"
-              variant="secondary"
-              className="gap-1.5 bg-white/20 text-white hover:bg-white/30 border-0"
-            >
+          <Button
+            asChild
+            size="sm"
+            variant="secondary"
+            className="gap-1.5 bg-white/20 text-white hover:bg-white/30 border-0"
+          >
+            <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-3.5 w-3.5" />
               Google Maps
-            </Button>
-          </a>
+            </a>
+          </Button>
         )}
         {phone && (
-          <a href={`tel:${phone}`}>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="gap-1.5 bg-white/20 text-white hover:bg-white/30 border-0"
-            >
+          <Button
+            asChild
+            size="sm"
+            variant="secondary"
+            className="gap-1.5 bg-white/20 text-white hover:bg-white/30 border-0"
+          >
+            <a href={`tel:${phone}`}>
               <Phone className="h-3.5 w-3.5" />
               {phone}
-            </Button>
-          </a>
+            </a>
+          </Button>
         )}
       </div>
     </div>

@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: ['favicon.png', 'marker.png', 'mosque.png'],
       manifest: {
         name: 'Mosque Prayer Times',
         short_name: 'MasjidTimes',

@@ -1,15 +1,17 @@
 import type { PrayerKey, PrayerTimes } from '@/types';
 import dayjs from '@/lib/dayjs';
 
-export const defaultPrayerTimes: PrayerTimes = {
-  fajr: '5:00 AM',
-  dhuhr: '01:30 PM',
-  asr: '4:30 PM',
-  maghrib: '6:00 PM',
-  isha: '8:00 PM',
-  jummah: '1:30 PM',
+export const emptyPrayerTimes: PrayerTimes = {
+  fajr: '',
+  dhuhr: '',
+  asr: '',
+  maghrib: '',
+  isha: '',
+  jummah: '',
   lastUpdated: null,
 };
+
+export const REQUIRED_PRAYERS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 export const PRAYER_LABELS: { key: PrayerKey; label: string; arabicName: string; emoji: string }[] =
   [
@@ -24,19 +26,17 @@ export const PRAYER_LABELS: { key: PrayerKey; label: string; arabicName: string;
 // "02:00 AM" or "12:00 PM"
 export const timeRegex = /^([0-9]|0[0-9]|1[0-2]):[0-5][0-9] ([AaPp][Mm])$/;
 
-export function getNextPrayer(times: PrayerTimes): PrayerKey | null {
-  const now = dayjs();
+const TIME_FORMATS = ['hh:mm A', 'HH:mm A', 'h:mm A', 'H:mm A'];
 
-  for (const { key } of PRAYER_LABELS) {
-    const t = dayjs(times[key], ['hh:mm A', 'HH:mm A', 'h:mm A', 'H:mm A'], true);
+export function getNextPrayer(times: PrayerTimes, now = dayjs()): PrayerKey | null {
+  const hasJummah = dayjs(times.jummah, TIME_FORMATS, true).isValid();
+  const midday: PrayerKey = now.day() === 5 && hasJummah ? 'jummah' : 'dhuhr';
+  const order: PrayerKey[] = ['fajr', midday, 'asr', 'maghrib', 'isha'];
 
-    // check if today is friday and the prayer is jummah
-    if (now.day() === 5 && key === 'jummah') {
-      if (t.isValid() && t.isAfter(now, 'minute')) return key;
-    }
-
+  for (const key of order) {
+    const t = dayjs(times[key], TIME_FORMATS, true);
     if (t.isValid() && t.isAfter(now, 'minute')) return key;
   }
 
-  return null;
+  return dayjs(times.fajr, TIME_FORMATS, true).isValid() ? 'fajr' : null;
 }

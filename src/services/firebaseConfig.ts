@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { getAuth, signInAnonymously, type User } from 'firebase/auth';
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -20,3 +21,21 @@ export const db = initializeFirestore(app, {
     tabManager: persistentMultipleTabManager(),
   }),
 });
+
+export const auth = getAuth(app);
+
+let signInPromise: Promise<User> | null = null;
+
+export const ensureSignedIn = async (): Promise<User> => {
+  await auth.authStateReady();
+  if (auth.currentUser) return auth.currentUser;
+
+  signInPromise ??= signInAnonymously(auth)
+    .then(({ user }) => user)
+    .finally(() => {
+      signInPromise = null;
+    });
+  return signInPromise;
+};
+
+ensureSignedIn().catch((err) => console.warn('Anonymous sign-in failed:', err));

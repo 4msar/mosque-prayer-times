@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Mirrors timeRegex in src/services/helpers.ts, e.g. "5:00 AM" or "12:30 PM".
+    function isTime(value) {
+      return value is string && value.matches('^([0-9]|0[0-9]|1[0-2]):[0-5][0-9] ([AaPp][Mm])$');
+    }
+
+    function isValidPrayerTimes(times) {
+      return times is map
+        && times.keys().hasOnly(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'jummah', 'lastUpdated'])
+        && isTime(times.fajr)
+        && isTime(times.dhuhr)
+        && isTime(times.asr)
+        && isTime(times.maghrib)
+        && isTime(times.isha)
+        && (!('jummah' in times) || times.jummah == '' || isTime(times.jummah))
+        && (!('lastUpdated' in times) || times.lastUpdated == null || times.lastUpdated is string);
+    }
+
+    function isValidMosque(data) {
+      return data.keys().hasOnly(
+          ['name', 'address', 'latitude', 'longitude', 'prayerTimes', 'lastUpdated', 'updatedBy'])
+        && data.name is string && data.name.size() <= 300
+        && data.address is string && data.address.size() <= 500
+        && data.latitude is number
+        && data.longitude is number
+        && isValidPrayerTimes(data.prayerTimes)
+        && data.lastUpdated == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    match /mosques/{placeId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidMosque(request.resource.data);
+      allow delete: if false;
+
+      match /revisions/{revisionId} {
+        allow read: if true;
+        allow create: if isSignedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt', 'oldTimes', 'newTimes'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && (request.resource.data.oldTimes == null || request.resource.data.oldTimes is map)
+          && isValidPrayerTimes(request.resource.data.newTimes);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

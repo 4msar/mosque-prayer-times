@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import {
   AdvancedMarker,
   Map,
@@ -25,6 +24,11 @@ const defaultLocation = {
   longitude: 90.3751423,
 };
 
+interface PickedLocation {
+  placeId: string | null;
+  location: Location;
+}
+
 interface SelectedMosque {
   placeId: string;
   name?: string;
@@ -40,13 +44,28 @@ export const WebMaps = () => {
   const [overlayOpen, setOverlayOpen] = useState(false);
   const { chooseLocationFromMap, setLocationFromMap } = useSettingsStore();
   const isOnline = useOnlineStatus();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const highlightedPlaceId = searchParams.get('placeId');
 
   const { location: geoLocation, getLocation } = useGetLocation();
-  const [currentLocation, setCurrentLocation] = useState<Location | null>(geoLocation ?? null);
+  const [pickedLocation, setPickedLocation] = useState<PickedLocation | null>(null);
 
   const { data: mosqueDetails } = useMosqueDetails(highlightedPlaceId);
+  const highlightedLatLng = mosqueDetails?.location;
+
+  const highlightedLocation = useMemo<Location | null>(
+    () =>
+      highlightedPlaceId && highlightedLatLng
+        ? { latitude: highlightedLatLng.lat(), longitude: highlightedLatLng.lng() }
+        : null,
+    [highlightedPlaceId, highlightedLatLng]
+  );
+
+  const currentLocation =
+    (pickedLocation?.placeId === highlightedPlaceId ? pickedLocation.location : null) ??
+    highlightedLocation ??
+    geoLocation ??
+    null;
 
   const { radius, rankPreference, darkMode } = useSettingsStore();
 
@@ -60,24 +79,24 @@ export const WebMaps = () => {
     return new google.maps.LatLng(currentLocation.latitude, currentLocation.longitude);
   }, [currentLocation, mapLib]);
 
-  const mosques = useGetNearByPlaces(currentLocation ?? null, radius, rankPreference);
+  const mosques = useGetNearByPlaces(currentLocation, radius, rankPreference);
 
   const handleMapClick = (event: MapMouseEvent) => {
     if (!event.detail.latLng) return;
-    // Close overlay when clicking map background
     if (!event.detail.placeId) {
       setOverlayOpen(false);
 
       if (chooseLocationFromMap) {
-        setCurrentLocation({
-          latitude: event.detail.latLng.lat,
-          longitude: event.detail.latLng.lng,
+        setPickedLocation({
+          placeId: highlightedPlaceId,
+          location: {
+            latitude: event.detail.latLng.lat,
+            longitude: event.detail.latLng.lng,
+          },
         });
 
         setLocationFromMap(false);
       }
-
-      return;
     }
   };
 
@@ -92,49 +111,34 @@ export const WebMaps = () => {
     setOverlayOpen(true);
   };
 
-  const handleLocateMe = useCallback(() => {
-    getLocation(true);
-    if (!geoLocation) return;
+  const handleLocateMe = useCallback(async () => {
+    const location = await getLocation(true);
+    if (!location) return;
 
-    setCurrentLocation(geoLocation);
-
+    setPickedLocation({ placeId: null, location });
     setLocationFromMap(false);
 
-    searchParams.delete('placeId');
-    history.pushState(null, '', window.location.pathname);
-
-    map?.setCenter({
-      lat: geoLocation.latitude,
-      lng: geoLocation.longitude,
-    });
-  }, [geoLocation, map, searchParams, setLocationFromMap, getLocation]);
-
-  useEffect(() => {
-    if (geoLocation) {
-      setCurrentLocation(geoLocation);
+    if (searchParams.has('placeId')) {
+      setSearchParams(
+        (prev) => {
+          prev.delete('placeId');
+          return prev;
+        },
+        { replace: true }
+      );
     }
-  }, [geoLocation]);
+
+    map?.setCenter({ lat: location.latitude, lng: location.longitude });
+  }, [getLocation, map, searchParams, setSearchParams, setLocationFromMap]);
 
   useEffect(() => {
-    if (currentLocation) {
-      map?.setCenter({
-        lat: currentLocation.latitude,
-        lng: currentLocation.longitude,
-      });
-    }
-  }, [currentLocation, geoLocation, map]);
+    if (!currentLocation || !map) return;
+    map.setCenter({ lat: currentLocation.latitude, lng: currentLocation.longitude });
+  }, [currentLocation, map]);
 
   useEffect(() => {
-    if (!highlightedPlaceId || !mosqueDetails?.location || !map) return;
-
-    setCurrentLocation({
-      latitude: mosqueDetails?.location?.lat(),
-      longitude: mosqueDetails?.location?.lng(),
-    });
-
-    map.setCenter({ lat: mosqueDetails?.location?.lat(), lng: mosqueDetails?.location?.lng() });
-    map.setZoom(18);
-  }, [highlightedPlaceId, mosqueDetails?.location, map]);
+    if (highlightedLocation && map) map.setZoom(18);
+  }, [highlightedLocation, map]);
 
   if (!isOnline) {
     return (

@@ -64,15 +64,43 @@ mosques/
     address: string
     latitude: number
     longitude: number
-    lastUpdated: Timestamp
+    lastUpdated: Timestamp   // server time of the latest edit
+    updatedBy: string        // Firebase Auth uid of the latest editor
     prayerTimes/
-      fajr: string      // e.g. "5:00 AM"
+      fajr: string           // e.g. "5:00 AM"
       dhuhr: string
       asr: string
       maghrib: string
       isha: string
-      jummah: string
+      jummah: string         // optional, may be ""
+      lastUpdated: string | null
+    revisions/               // subcollection, one document per edit
+      {revisionId}/
+        uid: string
+        createdAt: Timestamp
+        oldTimes: map | null
+        newTimes: map
 ```
+
+## Firebase Auth & Security Rules
+
+The app signs every visitor in with **Firebase Anonymous Authentication** on startup, so each edit can be attributed to a uid. Enable it in the Firebase console under **Authentication → Sign-in method → Anonymous**.
+
+Every save writes the mosque document and a new `revisions` entry in one batch. The rules in [`firestore.rules`](firestore.rules) enforce:
+
+- Public read for mosques and revisions.
+- Writes require an authenticated (anonymous is fine) user.
+- Only the expected fields are allowed, `updatedBy`/`uid` must match the caller, and timestamps must be server time.
+- The five daily prayer times must match the `H:MM AM/PM` format used by the app; Jumu'ah is optional.
+- Revisions are append-only; mosques and revisions cannot be deleted from the client.
+
+Deploy the rules with the Firebase CLI:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+Bulk imports via `src/services/import-mosques.ts` do not satisfy these rules; run them against the emulator or with the Admin SDK.
 
 ## PWA Installation
 

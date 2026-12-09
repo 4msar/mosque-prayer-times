@@ -4,10 +4,12 @@ import { getNextPrayer, PRAYER_LABELS } from '@/services/helpers';
 import type { PrayerKey, PrayerTimes } from '@/types';
 
 export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }) => {
+  const nextPrayer = getNextPrayer(prayerTimes);
+
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {PRAYER_LABELS.map(({ key, label, arabicName, emoji }) => {
-        const isNext = getNextPrayer(prayerTimes) === key;
+        const isNext = nextPrayer === key;
         return (
           <div
             key={key}

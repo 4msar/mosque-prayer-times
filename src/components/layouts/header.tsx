@@ -5,7 +5,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HelpDialog } from '../help-dialog';
 import { Button } from '../ui/button';
 
-export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) => {
+export const Header = ({
+  mosqueDetailsPage,
+  title,
+}: {
+  mosqueDetailsPage?: boolean;
+  title?: string;
+}) => {
   const { bookmarks } = useSettingsStore();
   const location = useLocation();
   const isBookmarksPage = location.pathname === '/bookmarks';
@@ -17,7 +23,7 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
         <ArrowLeft className="h-5 w-5" />
       </Button>
       <h1 className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">
-        {location?.state?.name ?? 'Mosque Details'}
+        {title ?? location?.state?.name ?? 'Mosque Details'}
       </h1>
     </>
   );
@@ -70,7 +76,3 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
   );
 };
 
-{
-  /* <header className="flex items-center sticky top-0 z-10 gap-3 border-b border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-</header> */
-}

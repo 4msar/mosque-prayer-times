@@ -1,5 +1,6 @@
 import { Footer, Header } from '@/components/layouts';
 import { MosqueDetailsContent } from '@/components/mosque-details-content';
+import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
@@ -15,15 +16,18 @@ export default function MosqueDetailsPage() {
     longitude?: number;
   } | null;
 
+  const { data: place } = useMosqueDetails(placeId ?? null);
+  const title = routeState?.name ?? place?.displayName ?? undefined;
+
   useEffect(() => {
-    document.title = `${routeState?.name ?? 'Mosque Details'} - Prayer Times`;
-  }, [routeState?.name]);
+    document.title = `${title ?? 'Mosque Details'} - Prayer Times`;
+  }, [title]);
 
   if (!placeId) return null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-gray-950">
-      <Header mosqueDetailsPage={true} />
+      <Header mosqueDetailsPage={true} title={title} />
 
       <div className="flex-1 overflow-y-auto mx-auto w-full max-w-2xl p-4">
         <MosqueDetailsContent

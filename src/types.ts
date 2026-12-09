@@ -1,16 +1,5 @@
 import { Timestamp } from 'firebase/firestore';
 
-export type RootStackParamList = {
-  Home: undefined;
-  MosqueDetails: {
-    placeId: string;
-    name?: string;
-    address?: string;
-    latitude?: number;
-    longitude?: number;
-  };
-};
-
 export interface MosqueDetailsContentProps {
   placeId: string;
   initialName?: string;
@@ -38,4 +27,5 @@ export interface PrayerDetails {
   longitude: number;
   prayerTimes: PrayerTimes;
   lastUpdated: Timestamp | null;
+  updatedBy?: string;
 }

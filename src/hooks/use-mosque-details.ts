@@ -1,10 +1,11 @@
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
-import { useEffect, useRef, useState } from 'react';
+import useSWR from 'swr';
 
 const getMosqueDetails = async (placesLib: google.maps.PlacesLibrary, placeId: string) => {
   const service = new placesLib.Place({ id: placeId });
-  const place = await service.fetchFields({
+  const { place } = await service.fetchFields({
     fields: [
+      'id',
       'displayName',
       'formattedAddress',
       'googleMapsURI',
@@ -17,33 +18,29 @@ const getMosqueDetails = async (placesLib: google.maps.PlacesLibrary, placeId: s
       'rating',
       'types',
       'currentOpeningHours',
+      'regularOpeningHours',
+      'utcOffsetMinutes',
       'userRatingCount',
     ],
   });
 
-  return place.place;
+  return place;
 };
+
+export const MOSQUE_DETAILS_KEY = (placeId: string) => ['mosque-details', placeId] as const;
 
 export const useMosqueDetails = (placeId: string | null) => {
   const placesLib = useMapsLibrary('places');
 
-  const [data, setData] = useState<google.maps.places.Place | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, error, isLoading } = useSWR(
+    placesLib && placeId ? MOSQUE_DETAILS_KEY(placeId) : null,
+    ([, id]) => getMosqueDetails(placesLib!, id),
+    { revalidateOnFocus: false }
+  );
 
-  const prevPlaceId = useRef<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (!placesLib || !placeId) return;
-    if (prevPlaceId.current === placeId) return;
-
-    prevPlaceId.current = placeId;
-    setLoading(true);
-
-    getMosqueDetails(placesLib, placeId).then((data) => {
-      setData(data);
-      setLoading(false);
-    });
-  }, [placesLib, placeId]);
-
-  return { data, loading };
+  return {
+    data: data ?? null,
+    loading: Boolean(placeId) && (!placesLib || isLoading),
+    error: error as Error | undefined,
+  };
 };

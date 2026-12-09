@@ -1,6 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Header } from '@/components/layouts';
 import { useEffect } from 'react';
 
 const LAST_UPDATED = 'April 29, 2026';
@@ -8,33 +6,22 @@ const LAST_UPDATED = 'April 29, 2026';
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-      <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed space-y-2">
-        {children}
-      </div>
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
+      <div className="text-sm text-foreground/85 leading-relaxed space-y-2">{children}</div>
     </section>
   );
 }
 
 export default function PrivacyPage() {
-  const navigate = useNavigate();
-
   useEffect(() => {
     document.title = 'Privacy Policy - Prayer Times';
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-gray-950">
-      <header className="flex items-center sticky top-0 z-10 gap-3 border-b border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="shrink-0">
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">
-          Privacy Policy
-        </h1>
-      </header>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <Header title="Privacy Policy" />
 
-      <div className="flex-1 overflow-y-auto mx-auto w-full max-w-2xl p-6 space-y-6">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 space-y-6">
         <p className="text-xs text-muted-foreground">Last updated: {LAST_UPDATED}</p>
 
         <Section title="Overview">
@@ -50,8 +37,8 @@ export default function PrivacyPage() {
         <Section title="Information We Collect">
           <p>
             <strong>Location data.</strong> When you use the App, we request access to your
-            device&rsquo;s geolocation to find mosques near you. Location data is used solely
-            to query the Google Places API and is never stored on our servers.
+            device&rsquo;s geolocation to find mosques near you. Location data is used solely to
+            query the Google Places API and is never stored on our servers.
           </p>
           <p>
             <strong>Bookmarks and preferences.</strong> Your saved bookmarks, dark mode setting,
@@ -59,8 +46,8 @@ export default function PrivacyPage() {
             localStorage. This data never leaves your device.
           </p>
           <p>
-            <strong>No account required.</strong> The App does not require you to create an
-            account or provide any personally identifiable information.
+            <strong>No account required.</strong> The App does not require you to create an account
+            or provide any personally identifiable information.
           </p>
         </Section>
 
@@ -68,8 +55,8 @@ export default function PrivacyPage() {
 
         <Section title="Third-Party Services">
           <p>
-            The App integrates with the following third-party services, each governed by their
-            own privacy policies:
+            The App integrates with the following third-party services, each governed by their own
+            privacy policies:
           </p>
           <ul className="list-disc list-inside space-y-1 pl-1">
             <li>
@@ -79,7 +66,7 @@ export default function PrivacyPage() {
                 href="https://policies.google.com/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-green-700 underline dark:text-green-400"
+                className="text-primary underline underline-offset-2"
               >
                 Google&rsquo;s Privacy Policy
               </a>
@@ -90,8 +77,8 @@ export default function PrivacyPage() {
               sent to this service.
             </li>
             <li>
-              <strong>Firebase / Firestore</strong> — used to store general mosque data. No
-              personal information is stored.
+              <strong>Firebase / Firestore</strong> — used to store general mosque data. No personal
+              information is stored.
             </li>
           </ul>
         </Section>
@@ -128,15 +115,15 @@ export default function PrivacyPage() {
 
         <Section title="Contact">
           <p>
-            If you have any questions about this Privacy Policy, please open an issue on the
-            project repository or contact the maintainer directly.
+            If you have any questions about this Privacy Policy, please open an issue on the project
+            repository or contact the maintainer directly.
           </p>
         </Section>
 
         <p className="pb-4 text-center text-xs text-muted-foreground">
           &copy; {new Date().getFullYear()} Mosque Prayer Times. All rights reserved.
         </p>
-      </div>
+      </main>
     </div>
   );
 }

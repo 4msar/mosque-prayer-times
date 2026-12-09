@@ -26,10 +26,10 @@ export default function MosqueDetailsPage() {
   if (!placeId) return null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-gray-950">
+    <div className="flex min-h-dvh flex-col bg-background">
       <Header mosqueDetailsPage={true} title={title} />
 
-      <div className="flex-1 overflow-y-auto mx-auto w-full max-w-2xl p-4">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-4 sm:px-6">
         <MosqueDetailsContent
           placeId={placeId}
           initialName={routeState?.name}
@@ -37,7 +37,7 @@ export default function MosqueDetailsPage() {
           initialLatitude={routeState?.latitude}
           initialLongitude={routeState?.longitude}
         />
-      </div>
+      </main>
 
       <Footer placeId={placeId} />
     </div>

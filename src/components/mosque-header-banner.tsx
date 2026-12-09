@@ -1,9 +1,9 @@
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MosqueDetailsContentProps } from '@/types';
 import { useSettingsStore } from '@/store/settings-store';
 import useSWR from 'swr';
-import { Bookmark, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
+import { Bookmark, ExternalLink, MapPin, Mosque, Phone, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const MosqueHeaderBanner = ({
@@ -43,35 +43,50 @@ export const MosqueHeaderBanner = ({
   const mapsUrl = mosqueDetails.googleMapsURI ?? undefined;
   const phone = mosqueDetails.nationalPhoneNumber ?? undefined;
 
+  const actionClass = cn(
+    buttonVariants({ size: 'sm' }),
+    'gap-1.5 border-0 bg-white/15 text-white hover:bg-white/25'
+  );
+
   return (
-    <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-green-600 to-green-800 px-5 py-5 text-white">
-      <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-      <div className="absolute -bottom-6 -left-4 h-20 w-20 rounded-full bg-white/5" />
+    <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-brand-from to-brand-to px-5 py-5 text-white shadow-sm">
+      <Mosque
+        aria-hidden
+        className="pointer-events-none absolute -bottom-4 -right-4 h-32 w-32 text-white/10"
+      />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <Link to={`/mosque/${placeId}`}>
-            <h2 className="text-lg font-bold leading-tight">{mosqueName}</h2>
-          </Link>
+          <h2 className="text-lg font-bold leading-tight">
+            <Link
+              to={`/mosque/${placeId}`}
+              className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-white"
+            >
+              {mosqueName}
+            </Link>
+          </h2>
           {mosqueAddress && (
-            <p className="mt-1 flex items-start gap-1.5 text-xs text-green-100">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p className="mt-1 flex items-start gap-1.5 text-xs text-white/80">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
               <span className="line-clamp-2">{mosqueAddress}</span>
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {openNow !== undefined && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
               <span
+                aria-hidden
                 className={cn(
-                  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
-                  openNow ? 'bg-green-400/30 text-green-50' : 'bg-red-400/30 text-red-100'
+                  'h-1.5 w-1.5 rounded-full',
+                  openNow ? 'bg-emerald-300' : 'bg-red-300'
                 )}
-              >
-                {openNow ? '● Open now' : '● Closed'}
-              </span>
+              />
+              {openNow ? 'Open now' : 'Closed now'}
+            </span>
             )}
             {rating !== undefined && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium text-white">
-                <Star className="h-3 w-3 fill-yellow-300 text-yellow-300" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">
+                <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden />
+                <span className="sr-only">Rating</span>
                 {rating.toFixed(1)}
                 {totalRatings && (
                   <span className="text-white/70">({totalRatings.toLocaleString()})</span>
@@ -80,53 +95,36 @@ export const MosqueHeaderBanner = ({
             )}
           </div>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="text-3xl select-none">🕌</div>
-          <button
-            type="button"
-            onClick={handleBookmark}
-            aria-label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
-            className="rounded-full p-1 transition-colors hover:bg-white/20"
-          >
-            <Bookmark
-              className={cn(
-                'h-5 w-5 transition-colors',
-                bookmarked ? 'fill-white text-white' : 'text-white/60'
-              )}
-            />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleBookmark}
+          aria-label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
+          aria-pressed={bookmarked}
+          className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-white"
+        >
+          <Bookmark
+            aria-hidden
+            className={cn('h-5 w-5', bookmarked ? 'fill-white text-white' : 'text-white/80')}
+          />
+        </button>
       </div>
 
-      {/* Action buttons */}
-      <div className="relative mt-4 flex gap-2">
-        {mapsUrl && (
-          <Button
-            asChild
-            size="sm"
-            variant="secondary"
-            className="gap-1.5 bg-white/20 text-white hover:bg-white/30 border-0"
-          >
-            <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-3.5 w-3.5" />
+      {(mapsUrl || phone) && (
+        <div className="relative mt-4 flex flex-wrap gap-2">
+          {mapsUrl && (
+            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={actionClass}>
+              <ExternalLink aria-hidden />
               Google Maps
             </a>
-          </Button>
-        )}
-        {phone && (
-          <Button
-            asChild
-            size="sm"
-            variant="secondary"
-            className="gap-1.5 bg-white/20 text-white hover:bg-white/30 border-0"
-          >
-            <a href={`tel:${phone}`}>
-              <Phone className="h-3.5 w-3.5" />
+          )}
+          {phone && (
+            <a href={`tel:${phone}`} className={actionClass}>
+              <Phone aria-hidden />
               {phone}
             </a>
-          </Button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

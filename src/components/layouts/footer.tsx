@@ -4,16 +4,16 @@ import { Link } from 'react-router-dom';
 
 export const Footer = ({ placeId }: { placeId: string }) => {
   return (
-    <footer className="flex items-center justify-center gap-2 border-t border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-950">
-      <Button size="sm" variant="default" asChild>
+    <footer className="sticky bottom-0 flex items-center justify-center gap-2 border-t bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+      <Button asChild>
         <Link to="/">
-          <Home className="h-4 w-4" />
+          <Home aria-hidden />
           Back to Home
         </Link>
       </Button>
-      <Button size="sm" variant="secondary" asChild>
+      <Button variant="secondary" asChild>
         <Link to={`/?placeId=${placeId}`}>
-          <MapPin className="h-4 w-4" />
+          <MapPin aria-hidden />
           View on Map
         </Link>
       </Button>

@@ -10,16 +10,18 @@ export interface BookmarkedMosque {
 
 export type RankPreference = 'DISTANCE' | 'POPULARITY';
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
 interface SettingsState {
   radius: number;
   rankPreference: RankPreference;
-  darkMode: boolean;
+  theme: ThemePreference;
   bookmarks: BookmarkedMosque[];
   chooseLocationFromMap: boolean;
   aladhan: AladhanSettings;
   setRadius: (radius: number) => void;
   setRankPreference: (pref: RankPreference) => void;
-  setDarkMode: (dark: boolean) => void;
+  setTheme: (theme: ThemePreference) => void;
   addBookmark: (mosque: BookmarkedMosque) => void;
   removeBookmark: (placeId: string) => void;
   isBookmarked: (placeId: string) => boolean;
@@ -32,21 +34,14 @@ export const useSettingsStore = create<SettingsState>()(
     (set, get) => ({
       radius: 500,
       rankPreference: 'DISTANCE' as RankPreference,
-      darkMode: false,
+      theme: 'system' as ThemePreference,
       bookmarks: [],
       chooseLocationFromMap: false,
       aladhan: DEFAULT_ALADHAN_SETTINGS,
 
       setRadius: (radius) => set({ radius }),
       setRankPreference: (rankPreference) => set({ rankPreference }),
-      setDarkMode: (darkMode) => {
-        set({ darkMode });
-        if (darkMode) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      },
+      setTheme: (theme) => set({ theme }),
       addBookmark: (mosque) => {
         const { bookmarks } = get();
         if (bookmarks.some((b) => b.placeId === mosque.placeId)) return;
@@ -61,10 +56,14 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'mpt-settings',
-      onRehydrateStorage: () => (state) => {
-        if (state?.darkMode) {
-          document.documentElement.classList.add('dark');
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<SettingsState> & { darkMode?: boolean };
+        if (version < 1 && state && !state.theme) {
+          state.theme = state.darkMode ? 'dark' : 'system';
+          delete state.darkMode;
         }
+        return state as SettingsState;
       },
     }
   )

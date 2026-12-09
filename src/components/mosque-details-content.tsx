@@ -7,7 +7,7 @@ import { useSettingsStore } from '@/store/settings-store';
 import type { MosqueDetailsContentProps } from '@/types';
 import dayjs from '@/lib/dayjs';
 import { Timestamp } from 'firebase/firestore';
-import { Clock, Pencil } from 'lucide-react';
+import { Clock, ExternalLink, Pencil, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { MosqueHeaderBanner } from './mosque-header-banner';
 import { PrayerTimesDisplay } from './prayer-times-display';
@@ -16,14 +16,20 @@ import { Skeleton } from './ui/skeleton';
 
 export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetailsContentProps) {
   const { data: mosqueDetails, loading: mosqueDetailsLoading } = useMosqueDetails(placeId);
-  const { data: prayerDetails, isLoading: prayerDetailsLoading, mutate } = usePrayerDetails(placeId);
+  const {
+    data: prayerDetails,
+    isLoading: prayerDetailsLoading,
+    mutate,
+  } = usePrayerDetails(placeId);
   const { aladhan } = useSettingsStore();
   const [isEditing, setIsEditing] = useState(false);
 
-  const mosqueCoords =
-    mosqueDetails
-      ? { latitude: mosqueDetails.location?.lat() ?? 0, longitude: mosqueDetails.location?.lng() ?? 0 }
-      : undefined;
+  const mosqueCoords = mosqueDetails
+    ? {
+        latitude: mosqueDetails.location?.lat() ?? 0,
+        longitude: mosqueDetails.location?.lng() ?? 0,
+      }
+    : undefined;
 
   const { data: aladhanTimes, isLoading: aladhanLoading } = useAladhanPrayerTimes(
     !prayerDetails && aladhan.enabled ? mosqueCoords : undefined
@@ -31,7 +37,13 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
 
   const prayerTimes = prayerDetails?.prayerTimes ?? defaultPrayerTimes;
 
-  const handleSaved = ({ prayerTimes: updatedTimes, lastUpdated }: { prayerTimes: typeof prayerTimes; lastUpdated: Date }) => {
+  const handleSaved = ({
+    prayerTimes: updatedTimes,
+    lastUpdated,
+  }: {
+    prayerTimes: typeof prayerTimes;
+    lastUpdated: Date;
+  }) => {
     mutate(
       (current) => ({
         ...(current ?? {
@@ -55,13 +67,25 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
     return dayjs(prayerTimes.lastUpdated);
   };
 
-  const isLoading = mosqueDetailsLoading || prayerDetailsLoading || (aladhan.enabled && !prayerDetails && aladhanLoading);
+  const isLoading =
+    mosqueDetailsLoading ||
+    prayerDetailsLoading ||
+    (aladhan.enabled && !prayerDetails && aladhanLoading);
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-4 min-h-[260px] items-center justify-center">
-        <Skeleton className="h-42 w-full rounded-md mb-4" />
-        <Skeleton className="h-full flex-1 min-h-64 w-full rounded-md" />
+      <div aria-busy="true" aria-label="Loading mosque details" className="flex flex-col gap-4">
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-5 w-32" />
+        <div className="divide-y overflow-hidden rounded-xl border">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex min-h-14 items-center gap-3 px-4 py-2.5">
+              <Skeleton className="h-9 w-9 rounded-full" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-16" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -77,8 +101,8 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
       <div className="mt-4">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-            <h3 className="text-sm font-semibold flex items-center gap-2 text-gray-800 dark:text-gray-200">
-              <Clock className="h-4 w-4 text-green-600" />
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Clock className="h-4 w-4 text-primary" aria-hidden />
               Prayer Times
             </h3>
           </div>
@@ -86,19 +110,17 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 gap-1.5 px-2 text-xs text-green-700 hover:text-green-800"
+              className="gap-1.5 px-3 text-primary hover:text-primary"
               onClick={() => setIsEditing(true)}
             >
-              <Pencil className="h-3 w-3" />
+              <Pencil aria-hidden />
               {prayerDetails ? 'Edit' : 'Add'}
             </Button>
           )}
         </div>
 
-        {/* Has prayer times from Firebase and not editing */}
         {prayerDetails && !isEditing && <PrayerTimesDisplay prayerTimes={prayerTimes} />}
 
-        {/* AlAdhan fallback when no Firebase prayer times */}
         {showAladhan && (
           <>
             <PrayerTimesDisplay prayerTimes={aladhanTimes} />
@@ -107,19 +129,19 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
                 href="https://aladhan.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-400 dark:hover:bg-blue-900/60"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                <span>🕌</span>
-                Prayer times provided by AlAdhan.com
+                Calculated times by AlAdhan.com
+                <ExternalLink className="h-3 w-3" aria-hidden />
               </a>
             </div>
           </>
         )}
 
-        {/* No Firebase prayer times and AlAdhan disabled — show form */}
         {mosqueDetails && !prayerDetails && !isEditing && !aladhan.enabled && (
           <>
-            <p className="text-sm text-center mb-4 border p-4 rounded-lg text-yellow-700 bg-yellow-50">
+            <p className="mb-4 flex items-start gap-2 rounded-lg bg-warning p-3 text-sm text-warning-foreground">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               No prayer times available. Please add prayer times below.
             </p>
             <PrayerTimesForm
@@ -133,10 +155,10 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           </>
         )}
 
-        {/* AlAdhan enabled but couldn't fetch */}
         {mosqueDetails && !prayerDetails && !isEditing && aladhan.enabled && !aladhanTimes && (
           <>
-            <p className="text-sm text-center mb-4 border p-4 rounded-lg text-yellow-700 bg-yellow-50">
+            <p className="mb-4 flex items-start gap-2 rounded-lg bg-warning p-3 text-sm text-warning-foreground">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               Could not load prayer times from AlAdhan. Please add times manually.
             </p>
             <PrayerTimesForm
@@ -150,7 +172,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           </>
         )}
 
-        {/* Editing existing prayer times */}
         {mosqueDetails && isEditing && (
           <PrayerTimesForm
             mosqueDetails={mosqueDetails}
@@ -162,7 +183,6 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           />
         )}
 
-        {/* No mosque details at all */}
         {!mosqueDetails && !prayerDetails && (
           <div className="flex min-h-[260px] items-center justify-center">
             <p className="text-sm text-muted-foreground">No prayer times available</p>

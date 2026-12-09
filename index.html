@@ -5,6 +5,15 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#16a34a" />
+    <script>
+      try {
+        var s = JSON.parse(localStorage.getItem('mpt-settings') || '{}').state || {};
+        var t = s.theme || (s.darkMode ? 'dark' : 'system');
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
 
     <!-- Primary SEO -->
     <title>Mosque Prayer Times — Find Nearby Mosques &amp; Salah Times</title>

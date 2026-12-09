@@ -1,47 +1,92 @@
-import { Badge } from '@/components/ui/badge';
+import { PrayerIcon } from '@/components/prayer-icon';
+import { useNow } from '@/hooks/use-now';
+import { buildSchedule, formatCountdown, PRAYER_NAMES } from '@/lib/prayer-schedule';
 import { cn } from '@/lib/utils';
-import { getNextPrayer, PRAYER_LABELS } from '@/services/helpers';
-import type { PrayerKey, PrayerTimes } from '@/types';
+import type { PrayerTimes } from '@/types';
 
 export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }) => {
+  const now = useNow(1000);
+  const { entries, next, friday } = buildSchedule(prayerTimes, now);
+
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {PRAYER_LABELS.map(({ key, label, arabicName, emoji }) => {
-        const isNext = getNextPrayer(prayerTimes) === key;
-        return (
-          <div
-            key={key}
-            className={cn(
-              'relative flex flex-col items-center rounded-xl border px-3 py-3 text-center transition-shadow',
-              isNext
-                ? 'border-green-300 bg-green-50 shadow-sm shadow-green-100 ring-1 ring-green-300 dark:border-green-700 dark:bg-green-950/40 dark:shadow-green-900 dark:ring-green-700'
-                : 'border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800'
-            )}
-          >
-            {isNext && (
-              <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-green-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
-                Next
-              </span>
-            )}
-            <span className="text-xl leading-none">{emoji}</span>
-            <span className="mt-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
-              {label}
-            </span>
-            <span className="text-[10px] text-muted-foreground">{arabicName}</span>
-            <Badge
-              variant="outline"
+    <div className="overflow-hidden rounded-xl border bg-card">
+      {next?.tomorrow && (
+        <p className="border-b bg-muted/60 px-4 py-2 text-xs text-muted-foreground">
+          Next: {PRAYER_NAMES.fajr.label} tomorrow · in{' '}
+          <span className="font-semibold tabular-nums text-foreground">
+            {formatCountdown(next.at.diff(now))}
+          </span>
+        </p>
+      )}
+      <ol aria-label="Today's prayer times" className="divide-y">
+        {entries.map(({ key, time, status }) => {
+          const isNext = status === 'next';
+          const isPast = status === 'past';
+          const isJummah = key === 'jummah';
+          return (
+            <li
+              key={key}
+              aria-current={isNext ? 'time' : undefined}
               className={cn(
-                'mt-2 border px-2 py-0.5 text-xs font-medium',
-                isNext
-                  ? 'border-green-300 bg-green-600 text-white dark:border-green-600'
-                  : 'border-green-100 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/50 dark:text-green-400'
+                'relative flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors',
+                isNext && 'bg-primary text-primary-foreground',
+                isPast && 'text-muted-foreground opacity-60',
+                isJummah && !isNext && 'bg-accent/60'
               )}
             >
-              {prayerTimes[key as PrayerKey]}
-            </Badge>
-          </div>
-        );
-      })}
+              <span
+                className={cn(
+                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                  isNext ? 'bg-primary-foreground/15' : 'bg-muted'
+                )}
+              >
+                <PrayerIcon prayer={key} className="h-4.5 w-4.5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 font-medium">
+                  {PRAYER_NAMES[key].label}
+                  {isJummah && (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+                        isNext ? 'bg-primary-foreground/20' : 'bg-primary text-primary-foreground'
+                      )}
+                    >
+                      Friday
+                    </span>
+                  )}
+                </p>
+                {isNext ? (
+                  <p className="text-xs tabular-nums text-primary-foreground/85">
+                    Starts in {formatCountdown(next!.at.diff(now))}
+                  </p>
+                ) : (
+                  <p lang="ar" className="text-xs text-muted-foreground">
+                    {PRAYER_NAMES[key].arabic}
+                  </p>
+                )}
+              </div>
+              <span
+                className={cn(
+                  'text-base font-semibold tabular-nums',
+                  isNext ? 'text-lg' : !isPast && 'text-foreground'
+                )}
+              >
+                {time || '—'}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {!friday && prayerTimes.jummah && (
+        <p className="flex items-center gap-2 border-t bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground">
+          <PrayerIcon prayer="jummah" className="h-3.5 w-3.5" />
+          {PRAYER_NAMES.jummah.label} (Fridays)
+          <span className="ml-auto font-medium tabular-nums text-foreground">
+            {prayerTimes.jummah}
+          </span>
+        </p>
+      )}
     </div>
   );
 };

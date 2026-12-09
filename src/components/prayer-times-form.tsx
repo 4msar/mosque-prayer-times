@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { db } from '@/services/firebaseConfig';
 import { PRAYER_LABELS, timeRegex } from '@/services/helpers';
 import type { PrayerKey, PrayerTimes } from '@/types';
+import { PrayerIcon } from './prayer-icon';
 import dayjs from '@/lib/dayjs';
 import { doc, setDoc } from 'firebase/firestore';
 import { Loader2, Save, X } from 'lucide-react';
@@ -73,20 +74,21 @@ export const PrayerTimesForm = ({
   };
 
   return (
-    <div className="rounded-xl border border-dashed border-green-200 bg-green-50/40 p-4 dark:border-green-800 dark:bg-green-950/20">
-      <p className="mb-3 text-xs font-medium text-gray-600 dark:text-gray-400">
+    <div className="rounded-xl border border-dashed border-primary/30 bg-accent/40 p-4">
+      <p className="mb-3 text-xs font-medium text-muted-foreground">
         {existsPrayerTimes
           ? 'Update prayer times'
           : 'No prayer times yet — add them for this mosque'}
       </p>
       <div className="space-y-2.5">
-        {PRAYER_LABELS.map(({ key, label, emoji }) => (
+        {PRAYER_LABELS.map(({ key, label }) => (
           <div key={key} className="flex items-center justify-between gap-3">
             <Label
               htmlFor={`panel-${key}`}
-              className="w-28 shrink-0 text-sm font-medium text-gray-700 dark:text-gray-300"
+              className="w-28 shrink-0 gap-2 text-sm font-medium"
             >
-              {emoji} {label}
+              <PrayerIcon prayer={key} className="h-4 w-4 text-muted-foreground" />
+              {label}
             </Label>
             <Input
               id={`panel-${key}`}
@@ -98,9 +100,9 @@ export const PrayerTimesForm = ({
               min="00:00"
               max="23:59"
               className={cn(
-                'h-8 text-sm w-1/2',
+                'h-10 text-sm w-1/2',
                 validationError && !timeRegex.test(prayerTimes[key])
-                  ? 'border-red-400 focus-visible:ring-red-400'
+                  ? 'border-destructive focus-visible:ring-destructive'
                   : ''
               )}
             />
@@ -108,13 +110,13 @@ export const PrayerTimesForm = ({
         ))}
       </div>
 
-      {validationError && <p className="mt-2 text-xs text-red-500">{validationError}</p>}
+      {validationError && <p role="alert" className="mt-2 text-xs text-destructive">{validationError}</p>}
 
       <div className="mt-4 flex gap-2">
         <Button
           onClick={handleSave}
           disabled={saving || !!validationError}
-          className="flex-1 gap-2 bg-green-600 hover:bg-green-700"
+          className="flex-1 gap-2"
           size="sm"
         >
           {saving ? (

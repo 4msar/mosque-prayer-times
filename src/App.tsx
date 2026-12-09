@@ -8,9 +8,12 @@ import PrivacyPage from '@/pages/PrivacyPage';
 import TermsPage from '@/pages/TermsPage';
 import SupportPage from '@/pages/SupportPage';
 import BookmarksPage from '@/pages/BookmarksPage';
+import { useApplyTheme, useResolvedTheme } from '@/hooks/use-theme';
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '';
 
 export default function App() {
+  useApplyTheme();
+  const theme = useResolvedTheme();
   return (
     <APIProvider apiKey={API_KEY}>
       <BrowserRouter>
@@ -25,7 +28,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>
-      <Toaster richColors position="top-center" />
+      <Toaster richColors theme={theme} position="top-center" />
     </APIProvider>
   );
 }

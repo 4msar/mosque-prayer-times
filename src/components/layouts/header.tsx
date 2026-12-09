@@ -4,73 +4,82 @@ import { ArrowLeft, Bookmark } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HelpDialog } from '../help-dialog';
 import { Button } from '../ui/button';
+import { cn } from '@/lib/utils';
 
-export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) => {
+interface HeaderProps {
+  mosqueDetailsPage?: boolean;
+  title?: string;
+}
+
+export const Header = ({ mosqueDetailsPage, title }: HeaderProps) => {
   const { bookmarks } = useSettingsStore();
   const location = useLocation();
   const isBookmarksPage = location.pathname === '/bookmarks';
   const navigate = useNavigate();
+  const showBack = mosqueDetailsPage || !!title;
 
-  const mosqueDetailsHeader = (
+  const backHeader = (
     <>
-      <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => navigate(-1)}
+        className="-ml-2 shrink-0 rounded-full"
+        aria-label="Go back"
+      >
         <ArrowLeft className="h-5 w-5" />
       </Button>
-      <h1 className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">
-        {location?.state?.name ?? 'Mosque Details'}
+      <h1 className="min-w-0 truncate text-base font-semibold">
+        {title ?? location?.state?.name ?? 'Mosque Details'}
       </h1>
     </>
   );
 
   const homeHeader = (
-    <>
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-600">
-        <Link to="/">
-          <img src="/icons/icon-512x512.png" alt="logo" className="h-8 w-8" />
-        </Link>
-      </div>
-      <div className="h-8 flex flex-col items-start justify-center gap-0.5">
-        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 leading-4 mt-2">
-          <span className="hidden md:block">Mosque Prayer Times</span>
-          <span className="block md:hidden">MPT.life</span>
+    <Link to="/" className="-ml-1 flex min-w-0 items-center gap-2.5 rounded-lg p-1">
+      <img src="/icons/icon-512x512.png" alt="" className="h-9 w-9 shrink-0 rounded-full" />
+      <div className="min-w-0">
+        <h1 className="text-base font-semibold leading-tight">
+          <span className="hidden md:inline">Mosque Prayer Times</span>
+          <span className="md:hidden">
+            <span className="sr-only">Mosque Prayer Times — </span>MPT.life
+          </span>
         </h1>
-        <p className="hidden text-sm text-gray-500 dark:text-gray-400 md:block">
-          Find nearby mosques and their prayer times
-        </p>
-        <p className="block text-sm text-gray-500 dark:text-gray-400 md:hidden">
-          Mosque prayer times
+        <p className="truncate text-xs text-muted-foreground">
+          <span className="hidden md:inline">Find nearby mosques and their prayer times</span>
+          <span className="md:hidden">Nearby mosques &amp; prayer times</span>
         </p>
       </div>
-    </>
+    </Link>
   );
 
   return (
-    <header className="flex sticky top-0 z-10 items-center gap-2 border-b border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-950">
-      {mosqueDetailsPage ? mosqueDetailsHeader : homeHeader}
+    <header className="sticky top-0 z-40 flex items-center gap-2 border-b bg-card/95 px-4 py-2 backdrop-blur supports-backdrop-filter:bg-card/80">
+      {showBack ? backHeader : homeHeader}
 
-      <div className="ml-auto flex items-center gap-1">
+      <nav aria-label="Main" className="ml-auto flex shrink-0 items-center gap-0.5">
         <Link
           to="/bookmarks"
-          aria-label="Bookmarks"
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+          aria-label={`Bookmarks${bookmarks.length ? ` (${bookmarks.length})` : ''}`}
+          aria-current={isBookmarksPage ? 'page' : undefined}
+          className={cn(
+            'relative inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+            isBookmarksPage && 'text-primary'
+          )}
         >
-          <Bookmark
-            className={isBookmarksPage ? 'h-5 w-5 fill-green-600 text-green-600' : 'h-5 w-5'}
-          />
+          <Bookmark className={cn('h-5 w-5', isBookmarksPage && 'fill-current')} aria-hidden />
           {bookmarks.length > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-600 text-[9px] font-bold text-white">
+            <span
+              aria-hidden
+              className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground"
+            >
               {bookmarks.length > 9 ? '9+' : bookmarks.length}
             </span>
           )}
         </Link>
         {location.pathname === '/' && <HelpDialog />}
         <SettingsDialog />
-      </div>
+      </nav>
     </header>
   );
 };
-
-{
-  /* <header className="flex items-center sticky top-0 z-10 gap-3 border-b border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-</header> */
-}

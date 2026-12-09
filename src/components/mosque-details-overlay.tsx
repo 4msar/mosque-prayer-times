@@ -50,7 +50,9 @@ export function MosqueDetailsOverlay({
             <DrawerTitle>{initialName ?? 'Mosque Details'}</DrawerTitle>
             <DrawerDescription>Prayer times and mosque information</DrawerDescription>
           </DrawerHeader>
-          <div className="overflow-y-auto px-4 pb-6 pt-2">{content}</div>
+          <div className="overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2">
+            {content}
+          </div>
         </DrawerContent>
       </Drawer>
     );
@@ -58,10 +60,14 @@ export function MosqueDetailsOverlay({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto p-5 [&_.close-button]:top-1 [&_.close-button]:right-1 no-scrollbar">
-        <DialogHeader className="sr-only">
-          <DialogTitle>{initialName ?? 'Mosque Details'}</DialogTitle>
-          <DialogDescription>Prayer times and mosque information</DialogDescription>
+      <DialogContent className="no-scrollbar max-h-[90vh] max-w-lg gap-3 overflow-y-auto p-5 pt-4">
+        <DialogHeader className="min-h-8 justify-center pr-10 text-left">
+          <DialogTitle className="text-sm font-medium text-muted-foreground">
+            Mosque details
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Prayer times and information for {initialName ?? 'this mosque'}
+          </DialogDescription>
         </DialogHeader>
         {content}
       </DialogContent>

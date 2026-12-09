@@ -16,14 +16,28 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ALADHAN_METHODS, ALADHAN_SCHOOLS } from '@/services/aladhan';
-import { useSettingsStore } from '@/store/settings-store';
+import { useSettingsStore, type ThemePreference } from '@/store/settings-store';
+import { useUiStore } from '@/store/ui-store';
 import { Close as DialogClose } from '@radix-ui/react-dialog';
-import { ArrowUpDown, Clock, MapPin, Settings2, Star } from 'lucide-react';
+import { ArrowUpDown, SunMoon, Clock, MapPin, Moon, Settings2, Star, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const RADIUS_OPTIONS = [100, 500, 1000, 2000];
+
+const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: SunMoon },
+];
+
+const optionClass = (active: boolean) =>
+  cn(
+    'flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors',
+    active ? 'border-primary bg-accent text-accent-foreground' : 'border-border hover:bg-muted'
+  );
 
 export function SettingsDialog() {
   const {
@@ -31,20 +45,21 @@ export function SettingsDialog() {
     setRadius,
     rankPreference,
     setRankPreference,
-    darkMode,
-    setDarkMode,
+    theme,
+    setTheme,
     setLocationFromMap,
     aladhan,
     setAladhan,
   } = useSettingsStore();
+  const { settingsOpen, setSettingsOpen } = useUiStore();
 
   return (
-    <Dialog>
+    <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
       <DialogTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
-          className="ml-auto rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          className="rounded-full text-muted-foreground hover:text-foreground"
           aria-label="Settings"
         >
           <Settings2 className="h-5 w-5" />
@@ -60,29 +75,35 @@ export function SettingsDialog() {
         </DialogHeader>
 
         <Tabs defaultValue="general" className="mt-1">
-          <TabsList className="w-full flex-col items-start text-left sm:flex-row sm:items-center h-auto gap-2">
-            <TabsTrigger value="general" className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto">
+          <TabsList className="grid h-auto w-full grid-cols-2">
+            <TabsTrigger value="general" className="min-h-10 gap-1.5 text-sm">
               <Settings2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">General</span>
             </TabsTrigger>
-            <TabsTrigger value="prayer-times" className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto">
+            <TabsTrigger value="prayer-times" className="min-h-10 gap-1.5 text-sm">
               <Clock className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">Prayer Times</span>
             </TabsTrigger>
           </TabsList>
 
-          {/* General Tab */}
           <TabsContent value="general" className="space-y-6 pt-4">
-            {/* Dark Mode */}
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <Label htmlFor="dark-mode" className="text-sm font-medium">
-                  Dark Mode
-                </Label>
-                <p className="text-xs text-muted-foreground">Switch between light and dark theme</p>
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-medium">Appearance</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={theme === value}
+                    onClick={() => setTheme(value)}
+                    className={optionClass(theme === value)}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {label}
+                  </button>
+                ))}
               </div>
-              <Switch id="dark-mode" checked={darkMode} onCheckedChange={setDarkMode} className="shrink-0" />
-            </div>
+            </fieldset>
 
             <div className="border-t" />
 
@@ -99,15 +120,15 @@ export function SettingsDialog() {
                   size="icon"
                   onClick={() => setLocationFromMap(true)}
                   className="shrink-0 border"
+                  aria-label="Choose location on map"
                 >
-                  <MapPin className="h-4 w-4 text-green-600" />
+                  <MapPin className="h-4 w-4 text-primary" />
                 </Button>
               </DialogClose>
             </div>
 
             <div className="border-t" />
 
-            {/* Search Radius */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
@@ -116,12 +137,13 @@ export function SettingsDialog() {
                     Distance to search for nearby mosques
                   </p>
                 </div>
-                <span className="shrink-0 rounded-md bg-green-50 px-2 py-0.5 text-sm font-semibold text-green-700 dark:bg-green-950 dark:text-green-300">
+                <span className="shrink-0 rounded-md bg-accent px-2 py-0.5 text-sm font-semibold text-accent-foreground">
                   {radius >= 1000 ? `${radius / 1000} km` : `${radius} m`}
                 </span>
               </div>
 
               <Slider
+                aria-label="Search radius in metres"
                 min={100}
                 max={2000}
                 step={100}
@@ -136,9 +158,10 @@ export function SettingsDialog() {
                     key={r}
                     type="button"
                     onClick={() => setRadius(r)}
-                    className={`rounded px-1 py-0.5 transition-colors hover:text-foreground ${
-                      radius === r ? 'font-semibold text-green-600' : ''
-                    }`}
+                    className={cn(
+                      'min-h-11 min-w-11 rounded-md px-1 transition-colors hover:text-foreground',
+                      radius === r && 'font-semibold text-primary'
+                    )}
                   >
                     {r >= 1000 ? `${r / 1000}km` : `${r}m`}
                   </button>
@@ -152,21 +175,17 @@ export function SettingsDialog() {
 
             <div className="border-t" />
 
-            {/* Sort Order */}
             <div className="space-y-3">
               <div>
                 <Label className="text-sm font-medium">Sort Results By</Label>
                 <p className="text-xs text-muted-foreground">How nearby mosques are ranked</p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setRankPreference('DISTANCE')}
-                  className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
-                    rankPreference === 'DISTANCE'
-                      ? 'border-green-600 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300'
-                      : 'border-border hover:bg-muted/50'
-                  }`}
+                  aria-pressed={rankPreference === 'DISTANCE'}
+                  className={optionClass(rankPreference === 'DISTANCE')}
                 >
                   <ArrowUpDown className="h-3.5 w-3.5" />
                   Distance
@@ -174,11 +193,8 @@ export function SettingsDialog() {
                 <button
                   type="button"
                   onClick={() => setRankPreference('POPULARITY')}
-                  className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
-                    rankPreference === 'POPULARITY'
-                      ? 'border-green-600 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300'
-                      : 'border-border hover:bg-muted/50'
-                  }`}
+                  aria-pressed={rankPreference === 'POPULARITY'}
+                  className={optionClass(rankPreference === 'POPULARITY')}
                 >
                   <Star className="h-3.5 w-3.5" />
                   Popularity
@@ -187,7 +203,6 @@ export function SettingsDialog() {
             </div>
           </TabsContent>
 
-          {/* Prayer Times Tab */}
           <TabsContent value="prayer-times" className="space-y-5 pt-4">
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
@@ -210,8 +225,8 @@ export function SettingsDialog() {
               <>
                 <div className="border-t" />
 
-                <div className="rounded-lg border border-green-100 bg-green-50/50 p-3 dark:border-green-900 dark:bg-green-950/20">
-                  <p className="text-xs text-green-700 dark:text-green-400">
+                <div className="rounded-lg border bg-accent/60 p-3">
+                  <p className="text-xs text-accent-foreground">
                     Prayer times will be fetched from{' '}
                     <a
                       href="https://aladhan.com"
@@ -225,7 +240,6 @@ export function SettingsDialog() {
                   </p>
                 </div>
 
-                {/* Calculation Method */}
                 <div className="space-y-2">
                   <Label htmlFor="aladhan-method" className="text-sm font-medium">
                     Calculation Method
@@ -250,7 +264,6 @@ export function SettingsDialog() {
                   </Select>
                 </div>
 
-                {/* School / Madhab */}
                 <div className="space-y-2">
                   <Label htmlFor="aladhan-school" className="text-sm font-medium">
                     Juristic School (Asr)
@@ -281,19 +294,28 @@ export function SettingsDialog() {
 
         <div className="border-t pt-3 flex items-center justify-center gap-3 text-xs text-muted-foreground">
           <DialogClose asChild>
-            <Link to="/about" className="hover:text-foreground transition-colors">
+            <Link
+              to="/about"
+              className="inline-flex min-h-11 items-center px-1 transition-colors hover:text-foreground"
+            >
               About
             </Link>
           </DialogClose>
           <span aria-hidden="true">&middot;</span>
           <DialogClose asChild>
-            <Link to="/privacy" className="hover:text-foreground transition-colors">
+            <Link
+              to="/privacy"
+              className="inline-flex min-h-11 items-center px-1 transition-colors hover:text-foreground"
+            >
               Privacy
             </Link>
           </DialogClose>
           <span aria-hidden="true">&middot;</span>
           <DialogClose asChild>
-            <Link to="/terms" className="hover:text-foreground transition-colors">
+            <Link
+              to="/terms"
+              className="inline-flex min-h-11 items-center px-1 transition-colors hover:text-foreground"
+            >
               Terms
             </Link>
           </DialogClose>

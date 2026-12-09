@@ -1,22 +1,31 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import {
   AdvancedMarker,
+  ControlPosition,
   Map,
+  type MapEvent,
   type MapMouseEvent,
   Pin,
   useMap,
-  useMapsLibrary,
 } from '@vis.gl/react-google-maps';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useGetLocation, type Location } from '@/hooks/use-location';
 import { useGetNearByPlaces } from '@/hooks/use-nearby-places';
 import { useOnlineStatus } from '@/hooks/use-online-status';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useGeoPermission } from '@/hooks/use-geo-permission';
+import { useResolvedTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings-store';
 import { FloatingButton } from '@/components/floating-button';
 import { MosqueDetailsOverlay } from '@/components/mosque-details-overlay';
-import { WifiOff } from 'lucide-react';
 import { useMosqueDetails } from '@/hooks/use-mosque-details';
+import { PlaceSearch } from '@/components/home/place-search';
+import { MosquesPanel } from '@/components/home/mosques-panel';
+import { MosquesSheet, SHEET_PEEK } from '@/components/home/mosques-sheet';
+import { Button } from '@/components/ui/button';
+import { distanceInMeters, type LatLng } from '@/lib/geo';
+import { Hand, RotateCw, WifiOff, X } from 'lucide-react';
 
 const markerImage = '/marker.png';
 
@@ -25,7 +34,7 @@ const defaultLocation = {
   longitude: 90.3751423,
 };
 
-interface SelectedMosque {
+export interface SelectedMosque {
   placeId: string;
   name?: string;
   address?: string;
@@ -33,115 +42,135 @@ interface SelectedMosque {
   longitude?: number;
 }
 
+const toLatLng = (l: LatLng) => ({ lat: l.latitude, lng: l.longitude });
+
 export const WebMaps = () => {
-  const mapLib = useMapsLibrary('maps');
   const map = useMap();
-  const [selectedMosque, setSelectedMosque] = useState<SelectedMosque | null>(null);
-  const [overlayOpen, setOverlayOpen] = useState(false);
-  const { chooseLocationFromMap, setLocationFromMap } = useSettingsStore();
+  const isMobile = useIsMobile();
+  const theme = useResolvedTheme();
   const isOnline = useOnlineStatus();
+  const permission = useGeoPermission();
   const [searchParams] = useSearchParams();
   const highlightedPlaceId = searchParams.get('placeId');
 
-  const { location: geoLocation, getLocation } = useGetLocation();
-  const [currentLocation, setCurrentLocation] = useState<Location | null>(geoLocation ?? null);
+  const { radius, rankPreference, bookmarks, chooseLocationFromMap, setLocationFromMap } =
+    useSettingsStore();
 
+  const [selectedMosque, setSelectedMosque] = useState<SelectedMosque | null>(null);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [manualLocation, setManualLocation] = useState<Location | null>(null);
+  const [searchOverride, setSearchOverride] = useState<Location | null>(null);
+  const [showSearchArea, setShowSearchArea] = useState(false);
+  const baselineCenter = useRef<LatLng | null>(null);
+  const lastIdleCenter = useRef<LatLng | null>(null);
+
+  const { location: geoLocation, getLocation } = useGetLocation();
   const { data: mosqueDetails } = useMosqueDetails(highlightedPlaceId);
 
-  const { radius, rankPreference, darkMode } = useSettingsStore();
+  const userLocation = manualLocation ?? geoLocation ?? null;
+  const searchCenter = searchOverride ?? userLocation;
 
-  const center = useMemo(() => {
-    if (!currentLocation || !mapLib)
-      return {
-        lat: defaultLocation.latitude,
-        lng: defaultLocation.longitude,
-      };
+  const { places, isLoading, error, refetch } = useGetNearByPlaces(
+    searchCenter,
+    radius,
+    rankPreference
+  );
 
-    return new google.maps.LatLng(currentLocation.latitude, currentLocation.longitude);
-  }, [currentLocation, mapLib]);
+  const panTo = useCallback(
+    (loc: LatLng, zoom?: number) => {
+      if (!map) return;
+      baselineCenter.current = loc;
+      map.panTo(toLatLng(loc));
+      if (zoom) map.setZoom(zoom);
+    },
+    [map]
+  );
 
-  const mosques = useGetNearByPlaces(currentLocation ?? null, radius, rankPreference);
+  useEffect(() => {
+    if (searchCenter) {
+      panTo(searchCenter);
+      setShowSearchArea(false);
+    }
+  }, [searchCenter, panTo]);
+
+  useEffect(() => {
+    const loc = mosqueDetails?.location;
+    if (!highlightedPlaceId || !loc || !map) return;
+    const target = { latitude: loc.lat(), longitude: loc.lng() };
+    setSearchOverride(target);
+    panTo(target, 18);
+  }, [highlightedPlaceId, mosqueDetails?.location, map, panTo]);
+
+  const handleIdle = (event: MapEvent) => {
+    const c = event.map.getCenter();
+    if (!c) return;
+    const center = { latitude: c.lat(), longitude: c.lng() };
+    lastIdleCenter.current = center;
+    const base = baselineCenter.current;
+    if (!base || !searchCenter) return;
+    setShowSearchArea(distanceInMeters(base, center) > Math.max(150, radius * 0.5));
+  };
+
+  const searchThisArea = () => {
+    if (!lastIdleCenter.current) return;
+    setSearchOverride({ ...lastIdleCenter.current });
+    setShowSearchArea(false);
+  };
 
   const handleMapClick = (event: MapMouseEvent) => {
-    if (!event.detail.latLng) return;
-    // Close overlay when clicking map background
-    if (!event.detail.placeId) {
-      setOverlayOpen(false);
-
-      if (chooseLocationFromMap) {
-        setCurrentLocation({
-          latitude: event.detail.latLng.lat,
-          longitude: event.detail.latLng.lng,
-        });
-
-        setLocationFromMap(false);
-      }
-
-      return;
+    if (!event.detail.latLng || event.detail.placeId) return;
+    setOverlayOpen(false);
+    if (chooseLocationFromMap) {
+      setManualLocation({
+        latitude: event.detail.latLng.lat,
+        longitude: event.detail.latLng.lng,
+      });
+      setSearchOverride(null);
+      setLocationFromMap(false);
     }
   };
 
-  const handleMosqueClick = (mosque: google.maps.places.Place) => {
-    setSelectedMosque({
-      placeId: mosque.id,
-      name: mosque.displayName ?? undefined,
-      address: mosque.formattedAddress ?? undefined,
-      latitude: mosque.location?.lat(),
-      longitude: mosque.location?.lng(),
+  const openMosque = useCallback(
+    (mosque: SelectedMosque) => {
+      setSelectedMosque(mosque);
+      setOverlayOpen(true);
+      if (mosque.latitude !== undefined && mosque.longitude !== undefined) {
+        panTo({ latitude: mosque.latitude, longitude: mosque.longitude });
+      }
+    },
+    [panTo]
+  );
+
+  const handlePlaceSelect = (place: google.maps.places.Place) =>
+    openMosque({
+      placeId: place.id,
+      name: place.displayName ?? undefined,
+      address: place.formattedAddress ?? undefined,
+      latitude: place.location?.lat(),
+      longitude: place.location?.lng(),
     });
-    setOverlayOpen(true);
-  };
 
   const handleLocateMe = useCallback(() => {
     getLocation(true);
-    if (!geoLocation) return;
-
-    setCurrentLocation(geoLocation);
-
+    setManualLocation(null);
+    setSearchOverride(null);
     setLocationFromMap(false);
+    if (searchParams.has('placeId')) history.pushState(null, '', window.location.pathname);
+    if (geoLocation) panTo(geoLocation);
+  }, [geoLocation, getLocation, panTo, searchParams, setLocationFromMap]);
 
-    searchParams.delete('placeId');
-    history.pushState(null, '', window.location.pathname);
-
-    map?.setCenter({
-      lat: geoLocation.latitude,
-      lng: geoLocation.longitude,
-    });
-  }, [geoLocation, map, searchParams, setLocationFromMap, getLocation]);
-
-  useEffect(() => {
-    if (geoLocation) {
-      setCurrentLocation(geoLocation);
-    }
-  }, [geoLocation]);
-
-  useEffect(() => {
-    if (currentLocation) {
-      map?.setCenter({
-        lat: currentLocation.latitude,
-        lng: currentLocation.longitude,
-      });
-    }
-  }, [currentLocation, geoLocation, map]);
-
-  useEffect(() => {
-    if (!highlightedPlaceId || !mosqueDetails?.location || !map) return;
-
-    setCurrentLocation({
-      latitude: mosqueDetails?.location?.lat(),
-      longitude: mosqueDetails?.location?.lng(),
-    });
-
-    map.setCenter({ lat: mosqueDetails?.location?.lat(), lng: mosqueDetails?.location?.lng() });
-    map.setZoom(18);
-  }, [highlightedPlaceId, mosqueDetails?.location, map]);
+  const summaryTarget = useMemo(() => {
+    if (selectedMosque) return { ...selectedMosque, source: 'selected' as const };
+    const b = bookmarks[0];
+    return b ? { placeId: b.placeId, name: b.name, source: 'bookmark' as const } : null;
+  }, [selectedMosque, bookmarks]);
 
   if (!isOnline) {
     return (
-      <div className="flex flex-1 h-full w-full flex-col items-center justify-center gap-4 bg-muted/40 text-muted-foreground">
-        <WifiOff className="h-12 w-12 opacity-50" />
+      <div className="flex h-full w-full flex-1 flex-col items-center justify-center gap-4 bg-muted/40 p-6 text-muted-foreground">
+        <WifiOff className="h-12 w-12 opacity-50" aria-hidden />
         <div className="text-center">
-          <p className="text-lg font-semibold">You are offline</p>
+          <h2 className="text-lg font-semibold text-foreground">You are offline</h2>
           <p className="text-sm">Map requires an internet connection.</p>
           <p className="text-sm">Please reconnect to view nearby mosques.</p>
         </div>
@@ -149,63 +178,136 @@ export const WebMaps = () => {
     );
   }
 
+  const panelProps = {
+    places,
+    isLoading: isLoading && !!searchCenter,
+    error,
+    onRetry: refetch,
+    hasLocation: !!searchCenter,
+    locating: !searchCenter && !chooseLocationFromMap,
+    locationDenied: permission === 'denied',
+    origin: userLocation ?? searchCenter,
+    selectedId: selectedMosque?.placeId,
+    onSelect: handlePlaceSelect,
+    onPickOnMap: () => setLocationFromMap(true),
+    summary: summaryTarget && (
+      <MosquesPanel.Summary
+        placeId={summaryTarget.placeId}
+        name={summaryTarget.name}
+        source={summaryTarget.source}
+        coords={
+          'latitude' in summaryTarget &&
+          summaryTarget.latitude !== undefined &&
+          summaryTarget.longitude !== undefined
+            ? { latitude: summaryTarget.latitude, longitude: summaryTarget.longitude }
+            : undefined
+        }
+        onOpen={() => openMosque(summaryTarget)}
+      />
+    ),
+  };
+
+  const initialCenter = toLatLng(searchCenter ?? defaultLocation);
+
   return (
-    <>
-      <Map
-        defaultCenter={{
-          lat: defaultLocation.latitude,
-          lng: defaultLocation.longitude,
-        }}
-        defaultZoom={16}
-        onClick={handleMapClick}
-        mapId={'7248a51b7cb0dccf28b0a94b'}
-        colorScheme={darkMode ? 'DARK' : 'LIGHT'}
-        className="flex-1 h-full w-full"
-      >
-        {currentLocation && (
-          <AdvancedMarker position={center}>
-            <Pin background="#38bdf8" glyphColor="#082f49" borderColor="#0c4a6e">
-              <span className="font-bold text-xs">You</span>
-            </Pin>
-          </AdvancedMarker>
-        )}
+    <div className="flex min-h-0 flex-1">
+      {!isMobile && <MosquesPanel {...panelProps} />}
 
-        {mosques.map((item) => {
-          const isHighlighted = item.id === highlightedPlaceId;
-          return (
-            <AdvancedMarker
-              key={item.id}
-              title={item.displayName ?? undefined}
-              position={item.location}
-              onClick={() => handleMosqueClick(item)}
-            >
-              <div className="relative flex items-center justify-center">
-                {isHighlighted && (
-                  <>
-                    <span className="absolute inline-flex h-14 w-14 rounded-full bg-emerald-400 opacity-60 animate-ping" />
-                    <span className="absolute inline-flex h-10 w-10 rounded-full bg-emerald-300 opacity-40 animate-ping [animation-delay:150ms]" />
-                  </>
-                )}
-                <img
-                  src={markerImage}
-                  width={40}
-                  height={40}
-                  alt={item.displayName ?? 'mosque'}
-                  className="relative z-10"
-                />
-              </div>
+      <div className="relative min-h-0 flex-1">
+        <Map
+          key={theme}
+          defaultCenter={initialCenter}
+          defaultZoom={16}
+          onClick={handleMapClick}
+          onIdle={handleIdle}
+          mapId={'7248a51b7cb0dccf28b0a94b'}
+          colorScheme={theme === 'dark' ? 'DARK' : 'LIGHT'}
+          disableDefaultUI
+          zoomControl={!isMobile}
+          zoomControlOptions={{ position: ControlPosition.RIGHT_TOP }}
+          clickableIcons={false}
+          className="h-full w-full"
+        >
+          {userLocation && (
+            <AdvancedMarker position={toLatLng(userLocation)} title="Your location" zIndex={1}>
+              <Pin background="#38bdf8" glyphColor="#082f49" borderColor="#0c4a6e">
+                <span className="text-xs font-bold">You</span>
+              </Pin>
             </AdvancedMarker>
-          );
-        })}
+          )}
 
-        {chooseLocationFromMap && (
-          <div className="fixed bottom-20 left-0 right-0 p-4 bg-black/50 backdrop-blur-sm rounded-lg w-[60dvw] md:w-80 mx-auto text-center text-white">
-            <span>Click on the map to choose a location</span>
-          </div>
-        )}
-      </Map>
+          {places.map((item) => {
+            const isHighlighted =
+              item.id === highlightedPlaceId || item.id === selectedMosque?.placeId;
+            return (
+              <AdvancedMarker
+                key={item.id}
+                title={item.displayName ?? undefined}
+                position={item.location}
+                zIndex={isHighlighted ? 2 : 0}
+                onClick={() => handlePlaceSelect(item)}
+              >
+                <div className="relative flex items-center justify-center">
+                  {isHighlighted && (
+                    <>
+                      <span className="absolute inline-flex h-14 w-14 animate-ping rounded-full bg-primary/50 motion-reduce:animate-none" />
+                      <span className="absolute inline-flex h-10 w-10 animate-ping rounded-full bg-primary/30 [animation-delay:150ms] motion-reduce:animate-none" />
+                    </>
+                  )}
+                  <img src={markerImage} width={40} height={40} alt="" className="relative z-10" />
+                </div>
+              </AdvancedMarker>
+            );
+          })}
+        </Map>
 
-      <FloatingButton onClick={handleLocateMe} />
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col items-center gap-2 md:left-4 md:right-auto md:w-96 md:items-start">
+          <PlaceSearch
+            className="pointer-events-auto w-full"
+            onSelect={(loc) => {
+              setSearchOverride(loc);
+              setLocationFromMap(false);
+            }}
+          />
+
+          {chooseLocationFromMap ? (
+            <div
+              role="status"
+              className="pointer-events-auto flex items-center gap-2 rounded-full bg-foreground/90 py-1 pl-4 pr-1 text-sm text-background shadow-lg backdrop-blur"
+            >
+              <Hand className="h-4 w-4 shrink-0" aria-hidden />
+              <span>Tap the map to choose a location</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setLocationFromMap(false)}
+                className="rounded-full text-background hover:bg-background/15 hover:text-background"
+              >
+                <X aria-hidden />
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            showSearchArea && (
+              <Button
+                onClick={searchThisArea}
+                className="pointer-events-auto rounded-full shadow-lg md:self-center"
+              >
+                <RotateCw aria-hidden />
+                Search this area
+              </Button>
+            )
+          )}
+        </div>
+
+        <FloatingButton
+          onClick={handleLocateMe}
+          style={isMobile ? { bottom: `calc(${SHEET_PEEK} + 1rem)` } : undefined}
+          className="right-4 md:bottom-6 md:right-6"
+        />
+      </div>
+
+      {isMobile && <MosquesSheet {...panelProps} collapse={overlayOpen || chooseLocationFromMap} />}
 
       {selectedMosque && (
         <MosqueDetailsOverlay
@@ -218,6 +320,6 @@ export const WebMaps = () => {
           initialLongitude={selectedMosque.longitude}
         />
       )}
-    </>
+    </div>
   );
 };

@@ -23,14 +23,27 @@ service cloud.firestore {
         && (!('lastUpdated' in times) || times.lastUpdated == null || times.lastUpdated is string);
     }
 
+    function isValidIqamahTimes(times) {
+      return times is map
+        && times.keys().hasOnly(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'jummah'])
+        && (!('fajr' in times) || isTime(times.fajr))
+        && (!('dhuhr' in times) || isTime(times.dhuhr))
+        && (!('asr' in times) || isTime(times.asr))
+        && (!('maghrib' in times) || isTime(times.maghrib))
+        && (!('isha' in times) || isTime(times.isha))
+        && (!('jummah' in times) || isTime(times.jummah));
+    }
+
     function isValidMosque(data) {
       return data.keys().hasOnly(
-          ['name', 'address', 'latitude', 'longitude', 'prayerTimes', 'lastUpdated', 'updatedBy'])
+          ['name', 'address', 'latitude', 'longitude', 'prayerTimes', 'iqamahTimes',
+           'lastUpdated', 'updatedBy'])
         && data.name is string && data.name.size() <= 300
         && data.address is string && data.address.size() <= 500
         && data.latitude is number
         && data.longitude is number
         && isValidPrayerTimes(data.prayerTimes)
+        && (!('iqamahTimes' in data) || isValidIqamahTimes(data.iqamahTimes))
         && data.lastUpdated == request.time
         && data.updatedBy == request.auth.uid;
     }
@@ -38,16 +51,25 @@ service cloud.firestore {
     match /mosques/{placeId} {
       allow read: if true;
       allow create, update: if isSignedIn() && isValidMosque(request.resource.data);
+
+      // "Times still correct?": only bumps the confirmation fields by one.
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['lastConfirmedAt', 'confirmCount'])
+        && request.resource.data.lastConfirmedAt == request.time
+        && request.resource.data.confirmCount == resource.data.get('confirmCount', 0) + 1;
       allow delete: if false;
 
       match /revisions/{revisionId} {
         allow read: if true;
         allow create: if isSignedIn()
-          && request.resource.data.keys().hasOnly(['uid', 'createdAt', 'oldTimes', 'newTimes'])
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt', 'oldTimes', 'newTimes', 'iqamahTimes'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && (request.resource.data.oldTimes == null || request.resource.data.oldTimes is map)
-          && isValidPrayerTimes(request.resource.data.newTimes);
+          && isValidPrayerTimes(request.resource.data.newTimes)
+          && (!('iqamahTimes' in request.resource.data)
+              || isValidIqamahTimes(request.resource.data.iqamahTimes));
         allow update, delete: if false;
       }
     }

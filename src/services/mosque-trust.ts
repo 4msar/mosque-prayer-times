@@ -1,4 +1,4 @@
-import { db } from '@/services/firebaseConfig';
+import { db, ensureSignedIn } from '@/services/firebaseConfig';
 import type { IqamahTimes, MosqueRevision, PrayerTimes } from '@/types';
 import {
   collection,
@@ -26,6 +26,7 @@ export function hasConfirmedToday(placeId: string): boolean {
 }
 
 export async function confirmPrayerTimes(placeId: string) {
+  await ensureSignedIn();
   await updateDoc(doc(db, 'mosques', placeId), {
     lastConfirmedAt: serverTimestamp(),
     confirmCount: increment(1),

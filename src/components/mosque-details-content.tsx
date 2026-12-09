@@ -4,7 +4,7 @@ import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { usePrayerDetails } from '@/hooks/use-prayer-details';
 import { useI18n } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
-import type { IqamahTimes, MosqueDetailsContentProps, PrayerDetails, PrayerTimes } from '@/types';
+import type { AdhanTimes, MosqueDetailsContentProps, PrayerDetails, PrayerTimes } from '@/types';
 import dayjs from '@/lib/dayjs';
 import { Timestamp } from 'firebase/firestore';
 import { AlertCircle, CalendarDays, QrCode, Clock, ExternalLink, Pencil, TriangleAlert } from 'lucide-react';
@@ -41,15 +41,15 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
 
   const prayerTimes = prayerDetails?.prayerTimes;
 
-  const iqamahTimes = prayerDetails?.iqamahTimes;
+  const adhanTimes = prayerDetails?.adhanTimes;
 
   const handleSaved = ({
     prayerTimes: updatedTimes,
-    iqamahTimes: updatedIqamah,
+    adhanTimes: updatedAdhan,
     lastUpdated,
   }: {
     prayerTimes: PrayerTimes;
-    iqamahTimes?: IqamahTimes;
+    adhanTimes?: AdhanTimes;
     lastUpdated: Date;
   }) => {
     mutate(
@@ -61,7 +61,7 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
           longitude: mosqueDetails?.location?.lng() ?? 0,
         }),
         prayerTimes: updatedTimes,
-        iqamahTimes: updatedIqamah,
+        adhanTimes: updatedAdhan,
         lastUpdated: Timestamp.fromDate(lastUpdated),
         lastConfirmedAt: null,
         confirmCount: 0,
@@ -126,74 +126,65 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
         <MosqueHeaderBanner mosqueDetails={mosqueDetails} initialDetails={initialDetails} />
       )}
 
-      <div className="mt-4">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+      <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar">
+        <ShareMosqueButton
+          placeId={placeId}
+          name={mosqueDetails?.displayName ?? initialDetails.initialName}
+        />
+        <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5 rounded-full">
+          <Link to={`/mosque/${placeId}/timetable`}>
+            <CalendarDays className="h-3.5 w-3.5 text-primary" aria-hidden />
+            {t('details.timetable')}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5 rounded-full">
+          <Link
+            to={`/mosque/${placeId}/qr`}
+            state={{
+              name: mosqueDetails?.displayName ?? initialDetails.initialName,
+              address: mosqueDetails?.formattedAddress ?? initialDetails.initialAddress,
+            }}
+          >
+            <QrCode className="h-3.5 w-3.5 text-primary" aria-hidden />
+            {t('details.qrCode')}
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-5">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <Clock className="h-4 w-4 text-primary" aria-hidden />
               {t('details.prayerTimes')}
             </h3>
             {prayerDetails && !isEditing && <FreshnessBadge lastUpdated={prayerDetails.lastUpdated} />}
           </div>
-          <div className="flex items-center gap-1">
-            <ShareMosqueButton
-              placeId={placeId}
-              name={mosqueDetails?.displayName ?? initialDetails.initialName}
-            />
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="h-7 gap-1.5 px-2 text-xs text-primary hover:text-primary"
-            >
-              <Link to={`/mosque/${placeId}/timetable`}>
-                <CalendarDays className="h-3 w-3" />
-                {t('details.timetable')}
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="h-7 gap-1.5 px-2 text-xs text-primary hover:text-primary"
-            >
-              <Link
-                to={`/mosque/${placeId}/qr`}
-                state={{
-                  name: mosqueDetails?.displayName ?? initialDetails.initialName,
-                  address: mosqueDetails?.formattedAddress ?? initialDetails.initialAddress,
-                }}
-              >
-                <QrCode className="h-3 w-3" />
-                {t('details.qrCode')}
-              </Link>
-            </Button>
           {!isEditing && (
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1.5 px-3 text-primary hover:text-primary"
+              className="shrink-0 gap-1.5 px-3 text-primary hover:text-primary"
               onClick={() => setIsEditing(true)}
             >
               <Pencil aria-hidden />
               {prayerDetails ? t('details.edit') : t('details.add')}
             </Button>
           )}
-          </div>
         </div>
 
         {/* Has prayer times from Firebase and not editing */}
         {prayerTimes && !isEditing && (
           <PrayerTimesDisplay
             prayerTimes={prayerTimes}
-            iqamahTimes={iqamahTimes}
-            adhanTimes={aladhan.enabled ? aladhanTimes : null}
+            adhanTimes={adhanTimes}
+            calculatedAdhan={aladhan.enabled ? aladhanTimes : null}
           />
         )}
 
         {showAladhan && (
           <>
-            <PrayerTimesDisplay prayerTimes={aladhanTimes} />
+            <PrayerTimesDisplay prayerTimes={aladhanTimes} kind="adhan" />
             <div className="mt-3 flex items-center justify-center gap-1.5">
               <a
                 href="https://aladhan.com"
@@ -243,10 +234,11 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
         {mosqueDetails && isEditing && (
           <PrayerTimesForm
             mosqueDetails={mosqueDetails}
-            existsPrayerTimes={true}
+            existsPrayerTimes={!!prayerDetails}
+            canCancel
             placeId={placeId}
             prayerTimes={prayerTimes}
-            iqamahTimes={iqamahTimes}
+            adhanTimes={adhanTimes}
             onCancel={() => setIsEditing(false)}
             onSaved={handleSaved}
           />

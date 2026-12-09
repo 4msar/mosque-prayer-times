@@ -3,16 +3,18 @@ import { useNow } from '@/hooks/use-now';
 import { prayerKeyLabel, useI18n } from '@/i18n';
 import { buildSchedule, formatCountdown, PRAYER_NAMES } from '@/lib/prayer-schedule';
 import { cn } from '@/lib/utils';
-import type { IqamahTimes, PrayerTimes } from '@/types';
+import type { AdhanTimes, PrayerTimes } from '@/types';
 
 export const PrayerTimesDisplay = ({
   prayerTimes,
-  iqamahTimes,
   adhanTimes,
+  calculatedAdhan,
+  kind = 'iqamah',
 }: {
   prayerTimes: PrayerTimes;
-  iqamahTimes?: IqamahTimes;
-  adhanTimes?: PrayerTimes | null;
+  adhanTimes?: AdhanTimes;
+  calculatedAdhan?: PrayerTimes | null;
+  kind?: 'iqamah' | 'adhan';
 }) => {
   const { t } = useI18n();
   const now = useNow(1000);
@@ -28,13 +30,19 @@ export const PrayerTimesDisplay = ({
           </span>
         </p>
       )}
+      <div className="flex justify-between border-b px-4 py-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <span>{t('prayer.column')}</span>
+        <span>{kind === 'iqamah' ? t('prayer.iqamah') : t('prayer.adhan')}</span>
+      </div>
       <ol aria-label={t('prayer.todayTimes')} className="divide-y">
         {entries.map(({ key, time, status }) => {
           const isNext = status === 'next';
           const isPast = status === 'past';
           const isJummah = key === 'jummah';
-          const iqamah = iqamahTimes?.[key];
-          const adhan = isJummah ? undefined : adhanTimes?.[key];
+          const mosqueAdhan = kind === 'iqamah' ? adhanTimes?.[key] : undefined;
+          const calcAdhan =
+            kind === 'iqamah' && !mosqueAdhan && !isJummah ? calculatedAdhan?.[key] : undefined;
+          const adhan = mosqueAdhan ?? calcAdhan;
           return (
             <li
               key={key}
@@ -78,7 +86,7 @@ export const PrayerTimesDisplay = ({
                   </p>
                 )}
               </div>
-              <div className="flex flex-col items-end">
+              <div className="flex flex-col items-end text-right">
                 <span
                   className={cn(
                     'text-base font-semibold tabular-nums',
@@ -87,26 +95,15 @@ export const PrayerTimesDisplay = ({
                 >
                   {time || '—'}
                 </span>
-                {(adhan || iqamah) && (
-                  <dl
+                {adhan && (
+                  <p
                     className={cn(
                       'text-[11px] leading-tight tabular-nums',
                       isNext ? 'text-primary-foreground/85' : 'text-muted-foreground'
                     )}
                   >
-                    {adhan && (
-                      <div className="flex justify-end gap-1">
-                        <dt>{t('prayer.adhan')}</dt>
-                        <dd>{adhan}</dd>
-                      </div>
-                    )}
-                    {iqamah && (
-                      <div className="flex justify-end gap-1">
-                        <dt>{t('prayer.iqamah')}</dt>
-                        <dd className="font-semibold">{iqamah}</dd>
-                      </div>
-                    )}
-                  </dl>
+                    {mosqueAdhan ? t('prayer.adhan') : t('prayer.calculatedAdhan')} {adhan}
+                  </p>
                 )}
               </div>
             </li>
@@ -119,7 +116,7 @@ export const PrayerTimesDisplay = ({
           {t('prayer.fridaysOnly', { prayer: t(prayerKeyLabel('jummah')) })}
           <span className="ml-auto font-medium tabular-nums text-foreground">
             {prayerTimes.jummah}
-            {iqamahTimes?.jummah && ` · ${t('prayer.iqamah')} ${iqamahTimes.jummah}`}
+            {kind === 'iqamah' && adhanTimes?.jummah && ` · ${t('prayer.adhan')} ${adhanTimes.jummah}`}
           </span>
         </p>
       )}

@@ -5,7 +5,7 @@ import { prayerKeyLabel, useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { emptyPrayerTimes, PRAYER_LABELS, REQUIRED_PRAYERS, timeRegex } from '@/services/helpers';
 import { savePrayerTimes } from '@/services/prayer-times';
-import type { IqamahTimes, PrayerKey, PrayerTimes } from '@/types';
+import type { AdhanTimes, PrayerKey, PrayerTimes } from '@/types';
 import { PrayerIcon } from './prayer-icon';
 import dayjs from '@/lib/dayjs';
 import { ChevronDown, Loader2, Save, X } from 'lucide-react';
@@ -22,20 +22,22 @@ export const PrayerTimesForm = ({
   mosqueDetails,
   placeId,
   prayerTimes,
-  iqamahTimes,
+  adhanTimes,
   existsPrayerTimes,
+  canCancel = existsPrayerTimes,
   onCancel,
   onSaved,
 }: {
   mosqueDetails: google.maps.places.Place;
   placeId: string;
   prayerTimes?: PrayerTimes;
-  iqamahTimes?: IqamahTimes;
+  adhanTimes?: AdhanTimes;
   existsPrayerTimes: boolean;
+  canCancel?: boolean;
   onCancel: () => void;
   onSaved?: (updated: {
     prayerTimes: PrayerTimes;
-    iqamahTimes?: IqamahTimes;
+    adhanTimes?: AdhanTimes;
     lastUpdated: Date;
   }) => void;
 }) => {
@@ -43,9 +45,9 @@ export const PrayerTimesForm = ({
   const initialData = prayerTimes ?? emptyPrayerTimes;
   const [formData, setFormData] = useState<PrayerTimes>(initialData);
   const [submitted, setSubmitted] = useState(false);
-  const [iqamahData, setIqamahData] = useState<IqamahTimes>(iqamahTimes ?? {});
-  const [showIqamah, setShowIqamah] = useState(
-    Object.values(iqamahTimes ?? {}).some(Boolean)
+  const [adhanData, setAdhanData] = useState<AdhanTimes>(adhanTimes ?? {});
+  const [showAdhan, setShowAdhan] = useState(
+    Object.values(adhanTimes ?? {}).some(Boolean)
   );
   const [saving, setSaving] = useState(false);
 
@@ -60,8 +62,8 @@ export const PrayerTimesForm = ({
     setFormData((prev) => ({ ...prev, [field]: timeRegex.test(finalValue) ? finalValue : '' }));
   };
 
-  const handleIqamahChange = (field: PrayerKey, value: string) => {
-    setIqamahData((prev) => {
+  const handleAdhanChange = (field: PrayerKey, value: string) => {
+    setAdhanData((prev) => {
       const next = { ...prev };
       const formatted = value ? dayjs(value, 'HH:mm', true).format('hh:mm A') : '';
       if (timeRegex.test(formatted)) next[field] = formatted;
@@ -70,9 +72,9 @@ export const PrayerTimesForm = ({
     });
   };
 
-  const cleanIqamah = (): IqamahTimes | undefined => {
-    const entries = Object.entries(iqamahData).filter(([, v]) => v && timeRegex.test(v));
-    return entries.length ? (Object.fromEntries(entries) as IqamahTimes) : undefined;
+  const cleanAdhan = (): AdhanTimes | undefined => {
+    const entries = Object.entries(adhanData).filter(([, v]) => v && timeRegex.test(v));
+    return entries.length ? (Object.fromEntries(entries) as AdhanTimes) : undefined;
   };
 
   const handleSave = async () => {
@@ -83,16 +85,16 @@ export const PrayerTimesForm = ({
       setSaving(true);
       const lastUpdated = new Date();
       const updated = { ...formData, lastUpdated: lastUpdated.toISOString() };
-      const iqamah = cleanIqamah();
+      const adhan = cleanAdhan();
       await savePrayerTimes({
         placeId,
         place: mosqueDetails,
         previous: prayerTimes ?? null,
         prayerTimes: updated,
-        iqamahTimes: iqamah,
+        adhanTimes: adhan,
       });
       toast.success(t('form.saved'));
-      onSaved?.({ prayerTimes: updated, iqamahTimes: iqamah, lastUpdated });
+      onSaved?.({ prayerTimes: updated, adhanTimes: adhan, lastUpdated });
     } catch (err) {
       console.error('Error saving:', err);
       toast.error(t('form.saveFailed'));
@@ -103,22 +105,27 @@ export const PrayerTimesForm = ({
 
   const handleCancel = () => {
     setFormData(initialData);
-    setIqamahData(iqamahTimes ?? {});
+    setAdhanData(adhanTimes ?? {});
     setSubmitted(false);
     onCancel();
   };
 
   return (
     <div className="rounded-xl border border-dashed border-primary/30 bg-accent/40 p-4">
-      <p className="mb-3 text-xs font-medium text-muted-foreground">
+      <p className="text-sm font-medium">
         {existsPrayerTimes ? t('form.update') : t('form.addNew')}
       </p>
+      <p className="mb-4 mt-1 text-xs text-muted-foreground">{t('form.iqamahHint')}</p>
+      <div className="mb-2 flex justify-between text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <span>{t('prayer.column')}</span>
+        <span className="w-1/2">{t('prayer.iqamah')}</span>
+      </div>
       <div className="space-y-2.5">
         {PRAYER_LABELS.map(({ key }) => (
           <div key={key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <Label
               htmlFor={`panel-${key}`}
-              className="w-28 shrink-0 gap-2 text-sm font-medium"
+              className="flex w-28 shrink-0 items-center gap-2 text-sm font-medium"
             >
               <PrayerIcon prayer={key} className="h-4 w-4 text-muted-foreground" />
               {t(prayerKeyLabel(key))}
@@ -139,26 +146,26 @@ export const PrayerTimesForm = ({
                   : ''
               )}
             />
-            {showIqamah && (
+            {showAdhan && (
               <div className="flex w-full items-center justify-between gap-3 pl-6">
                 <Label
-                  htmlFor={`panel-iqamah-${key}`}
+                  htmlFor={`panel-adhan-${key}`}
                   className="w-22 shrink-0 text-xs font-normal text-muted-foreground"
                 >
-                  {t('prayer.iqamah')}
+                  {t('prayer.adhan')}
                 </Label>
                 <div className="flex w-1/2 items-center gap-1">
                   <Input
-                    id={`panel-iqamah-${key}`}
-                    value={iqamahData[key] ? dayjs(iqamahData[key], 'hh:mm A').format('HH:mm') : ''}
-                    onChange={(e) => handleIqamahChange(key, e.target.value)}
+                    id={`panel-adhan-${key}`}
+                    value={adhanData[key] ? dayjs(adhanData[key], 'hh:mm A').format('HH:mm') : ''}
+                    onChange={(e) => handleAdhanChange(key, e.target.value)}
                     type="time"
                     className="h-8 text-sm"
                   />
-                  {iqamahData[key] && (
+                  {adhanData[key] && (
                     <button
                       type="button"
-                      onClick={() => handleIqamahChange(key, '')}
+                      onClick={() => handleAdhanChange(key, '')}
                       aria-label={t('form.clear')}
                       className="rounded p-1 text-muted-foreground hover:text-foreground"
                     >
@@ -174,12 +181,12 @@ export const PrayerTimesForm = ({
 
       <button
         type="button"
-        onClick={() => setShowIqamah((v) => !v)}
+        onClick={() => setShowAdhan((v) => !v)}
         className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
-        aria-expanded={showIqamah}
+        aria-expanded={showAdhan}
       >
-        <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showIqamah && 'rotate-180')} />
-        {showIqamah ? t('form.hideIqamah') : t('form.showIqamah')}
+        <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showAdhan && 'rotate-180')} />
+        {showAdhan ? t('form.hideAdhan') : t('form.showAdhan')}
       </button>
 
       {validationError && <p role="alert" className="mt-2 text-xs text-destructive">{validationError}</p>}
@@ -198,7 +205,7 @@ export const PrayerTimesForm = ({
           )}
           {t('form.save')}
         </Button>
-        {existsPrayerTimes && (
+        {canCancel && (
           <Button variant="outline" size="sm" onClick={handleCancel} className="gap-2">
             <X className="h-3.5 w-3.5" />
             {t('common.cancel')}

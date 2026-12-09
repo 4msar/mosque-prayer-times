@@ -69,9 +69,8 @@ export default function TimetablePage() {
   }, [calendar, start, end]);
 
   const mosqueTime = (key: DailyPrayerKey, friday: boolean) => {
-    const iq = details?.iqamahTimes;
-    if (friday && key === 'dhuhr') return iq?.jummah ?? details?.prayerTimes.jummah;
-    return iq?.[key] ?? details?.prayerTimes[key];
+    if (friday && key === 'dhuhr') return details?.prayerTimes.jummah || details?.prayerTimes.dhuhr;
+    return details?.prayerTimes[key];
   };
 
   const shift = (dir: 1 | -1) =>

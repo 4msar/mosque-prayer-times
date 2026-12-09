@@ -21,7 +21,7 @@ function Scheduler({
   latitude?: number;
   longitude?: number;
 }) {
-  const { prayerTimes, iqamahTimes } = useMosqueSchedule(placeId, { latitude, longitude });
+  const { prayerTimes, adhanTimes, source } = useMosqueSchedule(placeId, { latitude, longitude });
   const { enabled, minutesBefore } = useSettingsStore((s) => s.reminders);
   const language = useSettingsStore((s) => s.language);
   const [day, setDay] = useState(() => new Date().toDateString());
@@ -41,10 +41,14 @@ function Scheduler({
       window.setTimeout(() => {
         if (!claimReminder(placeId, key, fireAt)) return;
         const prayer = translate(language, prayerKeyLabel(key));
-        const iqamah = iqamahTimes?.[key];
-        const body = translate(language, 'reminders.notificationBody', { prayer, time });
+        const adhan = adhanTimes?.[key];
+        const body = translate(
+          language,
+          source === 'aladhan' ? 'reminders.notificationBodyAdhan' : 'reminders.notificationBody',
+          { prayer, time }
+        );
         showNotification(translate(language, 'reminders.notificationTitle', { prayer, mosque: name }), {
-          body: iqamah ? `${body} · ${translate(language, 'prayer.iqamah')} ${iqamah}` : body,
+          body: adhan ? `${body} · ${translate(language, 'prayer.adhan')} ${adhan}` : body,
           tag: `prayer-${placeId}-${key}`,
           url: `/mosque/${placeId}`,
         }).catch((err) => console.error('Notification failed:', err));
@@ -52,7 +56,7 @@ function Scheduler({
     );
 
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [enabled, minutesBefore, prayerTimes, iqamahTimes, placeId, name, language, day]);
+  }, [enabled, minutesBefore, prayerTimes, adhanTimes, source, placeId, name, language, day]);
 
   return null;
 }

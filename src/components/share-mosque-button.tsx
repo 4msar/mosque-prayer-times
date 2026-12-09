@@ -29,12 +29,12 @@ export function ShareMosqueButton({ placeId, name }: { placeId: string; name?: s
 
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="sm"
-      className="h-7 gap-1.5 px-2 text-xs text-primary hover:text-primary"
+      className="shrink-0 gap-1.5 rounded-full"
       onClick={handleShare}
     >
-      <Share2 className="h-3 w-3" />
+      <Share2 className="h-3.5 w-3.5 text-primary" aria-hidden />
       {t('details.share')}
     </Button>
   );

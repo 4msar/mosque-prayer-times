@@ -23,7 +23,7 @@ service cloud.firestore {
         && (!('lastUpdated' in times) || times.lastUpdated == null || times.lastUpdated is string);
     }
 
-    function isValidIqamahTimes(times) {
+    function isValidAdhanTimes(times) {
       return times is map
         && times.keys().hasOnly(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'jummah'])
         && (!('fajr' in times) || isTime(times.fajr))
@@ -36,14 +36,14 @@ service cloud.firestore {
 
     function isValidMosque(data) {
       return data.keys().hasOnly(
-          ['name', 'address', 'latitude', 'longitude', 'prayerTimes', 'iqamahTimes',
+          ['name', 'address', 'latitude', 'longitude', 'prayerTimes', 'adhanTimes',
            'lastUpdated', 'updatedBy'])
         && data.name is string && data.name.size() <= 300
         && data.address is string && data.address.size() <= 500
         && data.latitude is number
         && data.longitude is number
         && isValidPrayerTimes(data.prayerTimes)
-        && (!('iqamahTimes' in data) || isValidIqamahTimes(data.iqamahTimes))
+        && (!('adhanTimes' in data) || isValidAdhanTimes(data.adhanTimes))
         && data.lastUpdated == request.time
         && data.updatedBy == request.auth.uid;
     }
@@ -63,13 +63,13 @@ service cloud.firestore {
       match /revisions/{revisionId} {
         allow read: if true;
         allow create: if isSignedIn()
-          && request.resource.data.keys().hasOnly(['uid', 'createdAt', 'oldTimes', 'newTimes', 'iqamahTimes'])
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt', 'oldTimes', 'newTimes', 'adhanTimes'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && (request.resource.data.oldTimes == null || request.resource.data.oldTimes is map)
           && isValidPrayerTimes(request.resource.data.newTimes)
-          && (!('iqamahTimes' in request.resource.data)
-              || isValidIqamahTimes(request.resource.data.iqamahTimes));
+          && (!('adhanTimes' in request.resource.data)
+              || isValidAdhanTimes(request.resource.data.adhanTimes));
         allow update, delete: if false;
       }
     }

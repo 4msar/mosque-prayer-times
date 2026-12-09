@@ -1,5 +1,5 @@
 import { db, ensureSignedIn } from '@/services/firebaseConfig';
-import type { IqamahTimes, MosqueRevision, PrayerTimes } from '@/types';
+import type { AdhanTimes, MosqueRevision, PrayerTimes } from '@/types';
 import {
   collection,
   doc,
@@ -66,7 +66,7 @@ function toRevision(id: string, data: DocumentData): MosqueRevision {
     id,
     createdAt: toDate(data.createdAt ?? data.timestamp ?? data.updatedAt ?? data.lastUpdated),
     prayerTimes: asStringMap(data.newTimes ?? data.prayerTimes) as Partial<PrayerTimes> | undefined,
-    iqamahTimes: asStringMap(data.iqamahTimes) as IqamahTimes | undefined,
+    adhanTimes: asStringMap(data.adhanTimes) as AdhanTimes | undefined,
     author: typeof author === 'string' ? author : undefined,
   };
 }

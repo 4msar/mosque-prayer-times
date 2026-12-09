@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 export interface QrCardTimeRow {
   label: string;
   time: string;
-  iqamah?: string;
+  secondary?: string;
 }
 
 export interface QrCardData {
@@ -14,8 +14,8 @@ export interface QrCardData {
   scanLabel: string;
   times?: {
     heading: string;
-    adhanLabel: string;
-    iqamahLabel: string;
+    primaryLabel: string;
+    secondaryLabel: string;
     rows: QrCardTimeRow[];
     footnote?: string;
   };
@@ -107,7 +107,7 @@ export async function renderQrCard(data: QrCardData): Promise<HTMLCanvasElement>
   const QR_SIZE = 620;
   const QR_FRAME = 40;
   const rowH = 76;
-  const hasIqamah = !!data.times?.rows.some((r) => r.iqamah);
+  const hasSecondary = !!data.times?.rows.some((r) => r.secondary);
 
   let height = HEADER_H + 70;
   height += nameLines.length * 72;
@@ -231,13 +231,13 @@ export async function renderQrCard(data: QrCardData): Promise<HTMLCanvasElement>
     ctx.font = font(700, 36);
     ctx.fillText(data.times.heading, PAD, y);
 
-    const colAdhan = hasIqamah ? WIDTH - PAD - 260 : WIDTH - PAD;
-    const colIqamah = WIDTH - PAD;
+    const colPrimary = hasSecondary ? WIDTH - PAD - 260 : WIDTH - PAD;
+    const colSecondary = WIDTH - PAD;
     ctx.textAlign = 'right';
     ctx.fillStyle = MUTED;
     ctx.font = font(600, 24);
-    ctx.fillText(data.times.adhanLabel.toUpperCase(), colAdhan, y);
-    if (hasIqamah) ctx.fillText(data.times.iqamahLabel.toUpperCase(), colIqamah, y);
+    ctx.fillText(data.times.primaryLabel.toUpperCase(), colPrimary, y);
+    if (hasSecondary) ctx.fillText(data.times.secondaryLabel.toUpperCase(), colSecondary, y);
     y += 24;
 
     data.times.rows.forEach((row, i) => {
@@ -254,11 +254,11 @@ export async function renderQrCard(data: QrCardData): Promise<HTMLCanvasElement>
       ctx.fillText(row.label, PAD + 8, baseline);
       ctx.textAlign = 'right';
       ctx.font = font(500, 34);
-      ctx.fillText(row.time || '—', colAdhan - 8, baseline);
-      if (hasIqamah) {
+      ctx.fillText(row.time || '—', colPrimary - 8, baseline);
+      if (hasSecondary) {
         ctx.fillStyle = BRAND;
         ctx.font = font(700, 34);
-        ctx.fillText(row.iqamah || '—', colIqamah - 8, baseline);
+        ctx.fillText(row.secondary || '—', colSecondary - 8, baseline);
       }
     });
     y += data.times.rows.length * rowH;

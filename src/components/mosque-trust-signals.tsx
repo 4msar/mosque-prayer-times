@@ -128,8 +128,8 @@ function RevisionItem({ revision }: { revision: MosqueRevision }) {
                 <dt className="text-muted-foreground">{t(prayerKeyLabel(key))}</dt>
                 <dd className="tabular-nums">
                   {revision.prayerTimes[key]}
-                  {revision.iqamahTimes?.[key] && (
-                    <span className="text-muted-foreground"> / {revision.iqamahTimes[key]}</span>
+                  {revision.adhanTimes?.[key] && (
+                    <span className="text-muted-foreground"> / {revision.adhanTimes[key]}</span>
                   )}
                 </dd>
               </div>

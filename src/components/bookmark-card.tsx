@@ -10,22 +10,22 @@ import { Link } from 'react-router-dom';
 
 function NextPrayerLine({ mosque }: { mosque: BookmarkedMosque }) {
   const { t } = useI18n();
-  const { prayerTimes, iqamahTimes, isLoading } = useMosqueSchedule(mosque.placeId, mosque);
+  const { prayerTimes, adhanTimes, isLoading } = useMosqueSchedule(mosque.placeId, mosque);
 
   if (isLoading) return <span className="text-xs text-muted-foreground">{t('common.loading')}</span>;
   if (!prayerTimes) return <span className="text-xs text-muted-foreground">{t('bookmarks.noTimes')}</span>;
 
   const upcoming = getNextPrayer(prayerTimes);
   const next = upcoming ?? 'fajr';
-  const iqamah = iqamahTimes?.[next];
+  const adhan = adhanTimes?.[next];
   const vars = { prayer: t(prayerKeyLabel(next)), time: prayerTimes[next] };
   return (
     <span className="inline-flex flex-wrap items-center gap-1 text-xs font-medium text-primary">
       <Clock className="h-3 w-3" />
       {upcoming ? t('bookmarks.nextPrayer', vars) : t('bookmarks.nextTomorrow', vars)}
-      {iqamah && (
+      {adhan && (
         <span className="font-normal text-muted-foreground">
-          · {t('prayer.iqamah')} {iqamah}
+          · {t('prayer.adhan')} {adhan}
         </span>
       )}
     </span>

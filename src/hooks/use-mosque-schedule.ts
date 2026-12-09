@@ -1,10 +1,10 @@
 import { useAladhanPrayerTimes } from '@/hooks/use-aladhan-prayer-times';
 import { usePrayerDetails } from '@/hooks/use-prayer-details';
-import type { IqamahTimes, PrayerTimes } from '@/types';
+import type { AdhanTimes, PrayerTimes } from '@/types';
 
 export interface MosqueSchedule {
   prayerTimes: PrayerTimes | null;
-  iqamahTimes?: IqamahTimes;
+  adhanTimes?: AdhanTimes;
   source: 'mosque' | 'aladhan' | null;
   latitude?: number;
   longitude?: number;
@@ -29,7 +29,7 @@ export function useMosqueSchedule(
   if (details) {
     return {
       prayerTimes: details.prayerTimes,
-      iqamahTimes: details.iqamahTimes,
+      adhanTimes: details.adhanTimes,
       source: 'mosque',
       latitude,
       longitude,

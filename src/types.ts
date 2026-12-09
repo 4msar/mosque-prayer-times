@@ -22,7 +22,7 @@ export interface PrayerTimes {
 
 export type DailyPrayerKey = Exclude<PrayerKey, 'jummah'>;
 
-export type IqamahTimes = Partial<Record<PrayerKey, string>>;
+export type AdhanTimes = Partial<Record<PrayerKey, string>>;
 
 export interface PrayerDetails {
   name: string;
@@ -30,7 +30,7 @@ export interface PrayerDetails {
   latitude: number;
   longitude: number;
   prayerTimes: PrayerTimes;
-  iqamahTimes?: IqamahTimes;
+  adhanTimes?: AdhanTimes;
   lastUpdated: Timestamp | null;
   updatedBy?: string;
   lastConfirmedAt?: Timestamp | null;
@@ -41,6 +41,6 @@ export interface MosqueRevision {
   id: string;
   createdAt: Date | null;
   prayerTimes?: Partial<PrayerTimes>;
-  iqamahTimes?: IqamahTimes;
+  adhanTimes?: AdhanTimes;
   author?: string;
 }

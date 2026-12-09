@@ -3,7 +3,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAladhanPrayerTimes } from '@/hooks/use-aladhan-prayer-times';
 import { useNow } from '@/hooks/use-now';
 import { usePrayerDetails } from '@/hooks/use-prayer-details';
-import { buildSchedule, formatCountdown, PRAYER_NAMES } from '@/lib/prayer-schedule';
+import { buildSchedule, formatCountdown } from '@/lib/prayer-schedule';
+import { prayerKeyLabel, useI18n } from '@/i18n';
 import type { LatLng } from '@/lib/geo';
 import { Bookmark, ChevronRight, Mosque } from 'lucide-react';
 
@@ -16,12 +17,14 @@ interface NextPrayerCardProps {
 }
 
 export const NextPrayerCard = ({ placeId, name, coords, source, onOpen }: NextPrayerCardProps) => {
+  const { t } = useI18n();
   const now = useNow(1000);
   const { data, isLoading } = usePrayerDetails(placeId);
   const { data: aladhan, isLoading: aladhanLoading } = useAladhanPrayerTimes(
     !isLoading && !data ? coords : undefined
   );
   const times = data?.prayerTimes ?? aladhan;
+  const isCalculated = !data?.prayerTimes && !!aladhan;
   const next = times ? buildSchedule(times, now).next : null;
   const loading = isLoading || aladhanLoading;
 
@@ -41,23 +44,26 @@ export const NextPrayerCard = ({ placeId, name, coords, source, onOpen }: NextPr
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           {source === 'bookmark' && <Bookmark className="h-3 w-3" aria-hidden />}
-          <span className="truncate">{name ?? 'Mosque'}</span>
+          <span className="truncate">{name ?? t('home.mosque')}</span>
         </span>
         {loading ? (
           <Skeleton className="mt-1 h-4 w-40" />
         ) : next ? (
           <span className="block truncate font-medium">
-            {PRAYER_NAMES[next.key].label}
-            {next.tomorrow && ' tomorrow'} at {next.at.format('h:mm A')}
+            {t(isCalculated ? 'home.nextAdhan' : 'home.nextIqamah', {
+              prayer: t(prayerKeyLabel(next.key)),
+              time: next.at.format('h:mm A'),
+            })}
+            {next.tomorrow && ` · ${t('home.tomorrow')}`}
           </span>
         ) : (
-          <span className="block truncate text-sm">No prayer times yet — tap to add</span>
+          <span className="block truncate text-sm">{t('home.noTimes')}</span>
         )}
       </span>
       {next && !loading && (
         <span className="shrink-0 text-right">
           <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">
-            Next in
+            {t('home.nextIn')}
           </span>
           <span className="block text-sm font-semibold tabular-nums text-primary">
             {formatCountdown(next.at.diff(now))}

@@ -32,7 +32,7 @@ export const en = {
   'settings.language': 'Language',
   'settings.languageHint': 'Choose the app language',
   'settings.locationFromMap': 'Set location from map',
-  'settings.locationFromMapHint': 'Set location from the map',
+  'settings.locationFromMapHint': 'Tap the map to choose where to search',
   'settings.radius': 'Search Radius',
   'settings.radiusHint': 'Distance to search for nearby mosques',
   'settings.radiusNote':
@@ -68,7 +68,7 @@ export const en = {
   'reminders.iosNote':
     'Reminders fire while the app is open or running in the background. On iPhone/iPad, add the app to your Home Screen (iOS 16.4+) to receive notifications; iOS may still delay or drop them when the app is closed.',
   'reminders.notificationTitle': '{prayer} at {mosque}',
-  'reminders.notificationBody': '{prayer} is at {time}',
+  'reminders.notificationBody': "Iqamah at {time}",
   'reminders.test': 'Send test notification',
   'reminders.testBody': 'Reminders are working.',
 
@@ -109,8 +109,8 @@ export const en = {
   'form.saved': 'Prayer times saved successfully.',
   'form.saveFailed': 'Failed to save prayer times.',
   'form.save': 'Save Times',
-  'form.showIqamah': 'Add iqamah times (optional)',
-  'form.hideIqamah': 'Hide iqamah times',
+  'form.showAdhan': "Add adhan times (optional)",
+  'form.hideAdhan': "Hide adhan times",
   'form.clear': 'Clear',
 
   'trust.updatedAgo': 'Updated {ago}',
@@ -157,6 +157,21 @@ export const en = {
   'settings.themeDark': "Dark",
   'settings.themeSystem': "System",
   'form.invalidFields': "Please enter a valid time for {prayers}",
+  'settings.searchSection': "Nearby search",
+  'settings.pickOnMap': "Pick on map",
+  'settings.calculationSection': "Calculated times",
+  'settings.notificationsSection': "Notifications",
+  'settings.links': "More",
+  'form.iqamahHint': "Enter the iqamah (jamaat) times. Adhan is usually 15–30 minutes earlier.",
+  'reminders.notificationBodyAdhan': "Adhan at {time} (calculated)",
+  'prayer.calculatedAdhan': "Adhan (calc.)",
+  'prayer.column': "Prayer",
+  'home.nextIqamah': "{prayer} iqamah {time}",
+  'home.nextAdhan': "{prayer} adhan {time} (calc.)",
+  'home.tomorrow': "tomorrow",
+  'home.nextIn': "Next in",
+  'home.noTimes': "No prayer times yet — tap to add",
+  'home.mosque': "Mosque",
 } as const;
 
 export type TranslationKey = keyof typeof en;

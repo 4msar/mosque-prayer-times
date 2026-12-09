@@ -38,7 +38,7 @@ export default function MosqueQrPage() {
 
   const url = `${window.location.origin}/mosque/${placeId}`;
   const fileName = `${slugify(name)}-qr.png`;
-  const { prayerTimes, iqamahTimes, source } = schedule;
+  const { prayerTimes, adhanTimes, source } = schedule;
   const hasTimes = !!prayerTimes;
   const lastUpdatedAt = details?.lastUpdated;
 
@@ -59,12 +59,12 @@ export default function MosqueQrPage() {
       times: times
         ? {
             heading: t('details.prayerTimes'),
-            adhanLabel: t('prayer.adhan'),
-            iqamahLabel: t('prayer.iqamah'),
-            rows: KEYS.filter((k) => times[k] || iqamahTimes?.[k]).map((k) => ({
+            primaryLabel: source === 'aladhan' ? t('prayer.adhan') : t('prayer.iqamah'),
+            secondaryLabel: t('prayer.adhan'),
+            rows: KEYS.filter((k) => times[k] || adhanTimes?.[k]).map((k) => ({
               label: t(prayerKeyLabel(k)),
               time: times[k],
-              iqamah: iqamahTimes?.[k],
+              secondary: source === 'aladhan' ? undefined : adhanTimes?.[k],
             })),
             footnote:
               source === 'aladhan'
@@ -83,7 +83,7 @@ export default function MosqueQrPage() {
     url,
     includeTimes,
     prayerTimes,
-    iqamahTimes,
+    adhanTimes,
     source,
     lastUpdatedAt,
     t,

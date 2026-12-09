@@ -1,3 +1,4 @@
+import { MosqueDetailsLink } from '@/components/mosque-details-link';
 import { PrayerIcon } from '@/components/prayer-icon';
 import { useMosqueDetails } from '@/hooks/use-mosque-details';
 import { useMosqueSchedule } from '@/hooks/use-mosque-schedule';
@@ -66,9 +67,7 @@ export default function DisplayPage() {
 
   const name = details?.name || place?.displayName || bookmark?.name || '';
   const times = schedule.prayerTimes;
-  const { entries, next } = times
-    ? buildSchedule(times, now)
-    : { entries: [], next: null };
+  const { entries, next } = times ? buildSchedule(times, now) : { entries: [], next: null };
   const isAdhan = schedule.source === 'aladhan';
 
   useEffect(() => {
@@ -87,7 +86,10 @@ export default function DisplayPage() {
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-semibold sm:text-3xl">{name}</h1>
-          <p className="text-sm text-muted-foreground sm:text-base">{date(now).format('dddd, D MMMM YYYY')}</p>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            {date(now).format('dddd, D MMMM YYYY')}
+          </p>
+          <MosqueDetailsLink placeId={placeId} name={name} />
         </div>
         <p className="text-3xl font-semibold tabular-nums sm:text-5xl">{formatTime(now)}</p>
         {fullscreen.supported && (
@@ -97,7 +99,11 @@ export default function DisplayPage() {
             aria-label={fullscreen.active ? t('display.exitFullscreen') : t('display.fullscreen')}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            {fullscreen.active ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+            {fullscreen.active ? (
+              <Minimize className="h-5 w-5" />
+            ) : (
+              <Maximize className="h-5 w-5" />
+            )}
           </button>
         )}
       </div>

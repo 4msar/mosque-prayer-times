@@ -1,3 +1,4 @@
+import { MosqueDetailsLink } from '@/components/mosque-details-link';
 import { Header } from '@/components/layouts';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -64,7 +65,8 @@ export default function MosqueQrPage() {
             rows: KEYS.filter((k) => times[k] || adhanTimes?.[k]).map((k) => ({
               label: t(prayerKeyLabel(k)),
               time: formatTimeString(times[k]),
-              secondary: source === 'aladhan' ? undefined : formatTimeString(adhanTimes?.[k]) || undefined,
+              secondary:
+                source === 'aladhan' ? undefined : formatTimeString(adhanTimes?.[k]) || undefined,
             })),
             footnote:
               source === 'aladhan'
@@ -110,7 +112,7 @@ export default function MosqueQrPage() {
   }, [cardData, t]);
 
   useEffect(() => {
-    document.title = `${name || t('qr.title')} - ${t('qr.title')}`;
+    document.title = name ? `${name} - ${t('qr.title')}` : t('qr.title');
   }, [name, t]);
 
   const download = () => {
@@ -164,6 +166,7 @@ export default function MosqueQrPage() {
             <Skeleton className="h-6 w-48" />
           )}
           <p className="text-sm text-muted-foreground">{t('qr.subtitle')}</p>
+          {placeId && <MosqueDetailsLink placeId={placeId} name={name} className="mt-1" />}
         </div>
 
         <div className="overflow-hidden rounded-xl border bg-white shadow-sm print:rounded-none print:border-0 print:shadow-none">

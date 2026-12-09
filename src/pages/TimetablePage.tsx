@@ -1,3 +1,4 @@
+import { MosqueDetailsLink } from '@/components/mosque-details-link';
 import { Header } from '@/components/layouts';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,7 +23,14 @@ async function loadMonths([, lat, lng, method, school, ...months]: (string | num
   const results = await Promise.all(
     (months as string[]).map((m) => {
       const [y, mo] = m.split('-').map(Number);
-      return fetchAladhanCalendar(lat as number, lng as number, method as number, school as number, y, mo);
+      return fetchAladhanCalendar(
+        lat as number,
+        lng as number,
+        method as number,
+        school as number,
+        y,
+        mo
+      );
     })
   );
   if (results.some((r) => r === null)) throw new Error('calendar unavailable');
@@ -49,14 +57,18 @@ export default function TimetablePage() {
   const months = Array.from(new Set([start.format('YYYY-MM'), end.format('YYYY-MM')]));
 
   const hasCoords = latitude !== undefined && longitude !== undefined;
-  const { data: calendar, error, isLoading } = useSWR(
+  const {
+    data: calendar,
+    error,
+    isLoading,
+  } = useSWR(
     hasCoords ? ['aladhan-calendar', latitude, longitude, method, school, ...months] : null,
     loadMonths,
     { revalidateOnFocus: false }
   );
 
   useEffect(() => {
-    document.title = `${name || t('timetable.title')} - ${t('timetable.title')}`;
+    document.title = name ? `${name} - ${t('timetable.title')}` : t('timetable.title');
   }, [name, t]);
 
   const rows = useMemo(() => {
@@ -74,7 +86,9 @@ export default function TimetablePage() {
   };
 
   const shift = (dir: 1 | -1) =>
-    setAnchor((a) => (view === 'week' ? a.add(dir * 7, 'day') : a.add(dir, 'month').startOf('month')));
+    setAnchor((a) =>
+      view === 'week' ? a.add(dir * 7, 'day') : a.add(dir, 'month').startOf('month')
+    );
 
   const today = dayjs();
   const rangeLabel =
@@ -98,6 +112,7 @@ export default function TimetablePage() {
           <p className="text-sm text-muted-foreground">
             {t('timetable.title')} · {rangeLabel}
           </p>
+          <MosqueDetailsLink placeId={placeId} name={name} className="mt-1" />
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-2 print:hidden">
@@ -112,7 +127,9 @@ export default function TimetablePage() {
                 }}
                 className={cn(
                   'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-                  view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                  view === v
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 )}
                 aria-pressed={view === v}
               >
@@ -120,20 +137,39 @@ export default function TimetablePage() {
               </button>
             ))}
           </div>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => shift(-1)} aria-label={t('timetable.previous')}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => shift(-1)}
+            aria-label={t('timetable.previous')}
+          >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => shift(1)} aria-label={t('timetable.following')}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => shift(1)}
+            aria-label={t('timetable.following')}
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="sm" className="ml-auto gap-1.5" onClick={() => window.print()}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto gap-1.5"
+            onClick={() => window.print()}
+          >
             <Printer className="h-4 w-4" />
             {t('timetable.print')}
           </Button>
         </div>
 
         {!detailsLoading && !hasCoords && !place && (
-          <p className="rounded-lg border p-4 text-center text-sm text-muted-foreground">{t('timetable.noCoords')}</p>
+          <p className="rounded-lg border p-4 text-center text-sm text-muted-foreground">
+            {t('timetable.noCoords')}
+          </p>
         )}
         {error && (
           <p className="mb-3 rounded-lg border border-warning-foreground/30 bg-warning p-3 text-center text-sm text-warning-foreground print:hidden">
@@ -176,7 +212,9 @@ export default function TimetablePage() {
                           {isLoading ? (
                             <Skeleton className="mx-auto h-4 w-14" />
                           ) : (
-                            <span className="block leading-tight">{formatTimeString(calc?.[key]) || '—'}</span>
+                            <span className="block leading-tight">
+                              {formatTimeString(calc?.[key]) || '—'}
+                            </span>
                           )}
                           {own && (
                             <span className="block text-[11px] font-semibold leading-tight text-primary print:text-black">

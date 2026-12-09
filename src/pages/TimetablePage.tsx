@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { fetchAladhanCalendar, type CalendarDay } from '@/services/aladhan';
 import { useSettingsStore } from '@/store/settings-store';
 import type { DailyPrayerKey } from '@/types';
+import QRCode from 'qrcode';
 import { ChevronLeft, ChevronRight, Printer } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -67,6 +68,16 @@ export default function TimetablePage() {
     { revalidateOnFocus: false }
   );
 
+  const [qrSvg, setQrSvg] = useState('');
+  useEffect(() => {
+    if (!placeId) return;
+    QRCode.toString(`${window.location.origin}/mosque/${placeId}`, {
+      type: 'svg',
+      margin: 0,
+      errorCorrectionLevel: 'M',
+    }).then(setQrSvg, () => setQrSvg(''));
+  }, [placeId]);
+
   useEffect(() => {
     document.title = name ? `${name} - ${t('timetable.title')}` : t('timetable.title');
   }, [name, t]);
@@ -103,16 +114,26 @@ export default function TimetablePage() {
       </div>
 
       <main className="mx-auto w-full max-w-3xl flex-1 p-4 print:max-w-none print:p-0">
-        <div className="mb-4">
-          {name ? (
-            <h2 className="text-lg font-bold text-foreground print:text-black">{name}</h2>
-          ) : (
-            <Skeleton className="h-6 w-48" />
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            {name ? (
+              <h2 className="text-lg font-bold text-foreground print:text-black">{name}</h2>
+            ) : (
+              <Skeleton className="h-6 w-48" />
+            )}
+            <p className="text-sm text-muted-foreground">
+              {t('timetable.title')} · {rangeLabel}
+            </p>
+            <MosqueDetailsLink placeId={placeId} name={name} className="mt-1" />
+          </div>
+          {qrSvg && (
+            <div
+              className="h-20 w-20 shrink-0 rounded-md border bg-white p-1.5 print:h-24 print:w-24 print:border-black [&>svg]:h-full [&>svg]:w-full"
+              role="img"
+              aria-label={name}
+              dangerouslySetInnerHTML={{ __html: qrSvg }}
+            />
           )}
-          <p className="text-sm text-muted-foreground">
-            {t('timetable.title')} · {rangeLabel}
-          </p>
-          <MosqueDetailsLink placeId={placeId} name={name} className="mt-1" />
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-2 print:hidden">

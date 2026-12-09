@@ -1,20 +1,34 @@
 # Mosque Prayer Times
 
-A Progressive Web App (PWA) to find nearby mosques and view or contribute their prayer times. Built with Vite + React + TypeScript, styled with Tailwind CSS v4 and shadcn/ui, backed by Firebase Firestore.
+[![CI](https://github.com/4msar/mosque-prayer-times/actions/workflows/ci.yml/badge.svg)](https://github.com/4msar/mosque-prayer-times/actions/workflows/ci.yml)
+
+**Live:** [mpt.life](https://mpt.life)
+
+A Progressive Web App (PWA) to find nearby mosques and their jama'ah (iqamah) times, kept up to date by the community. Built with Vite, React 19 and TypeScript, styled with Tailwind CSS v4 and shadcn/ui, backed by Firebase Firestore.
+
+![Mosque Prayer Times](public/og-image.png)
 
 ## Features
 
-- 📍 Browser geolocation to find your current position
-- 🗺️ Interactive Google Map showing nearby mosques within 500 m
-- 🕌 Tap any mosque marker to view its prayer times
-- ✏️ Add or update prayer times (stored in Firebase Firestore)
-- 📲 Installable PWA with offline shell support
+- 📍 **Nearby mosques**: GPS location with IP and pick-on-map fallbacks, on a Google Map and in a sortable list (default radius 500 m, adjustable)
+- ⏱️ **Next jama'ah**: a countdown card and walking-journey line to the nearest mosque
+- ✏️ **Community times**: anyone can add or update iqamah times, confirm that times are still correct, or report a problem
+- 🧮 **Calculated fallback**: adhan times from the [AlAdhan API](https://aladhan.com/prayer-times-api) when a mosque has no saved times
+- 🔖 **Bookmarks** for favourite mosques
+- 🔔 **Prayer reminders** via browser notifications
+- 📅 **Timetables**: weekly and monthly, printable, with a QR code to the mosque page
+- 🔳 **QR code cards**: download, share or print a card linking to a mosque's live times
+- 📺 **Display mode**: a full-screen next-jama'ah view for screens inside a mosque
+- 🗂️ **Directory** of mosques, filterable by area
+- 🌐 English and Bangla, light, dark and system themes
+- 📲 Installable PWA with an offline app shell
+- 🔎 SEO: Open Graph and Twitter cards, JSON-LD, sitemap and robots.txt
 
 ## Prerequisites
 
-- Node.js 18+
-- Yarn
-- A [Firebase](https://firebase.google.com/) project with Firestore enabled
+- Node.js 22 (CI uses 22; 18+ should work)
+- Yarn 4 via Corepack (`corepack enable`)
+- A [Firebase](https://firebase.google.com/) project with Firestore and **Anonymous Authentication** enabled
 - A [Google Cloud](https://console.cloud.google.com/) API key with these APIs enabled:
   - Maps JavaScript API
   - Places API (New)
@@ -22,20 +36,15 @@ A Progressive Web App (PWA) to find nearby mosques and view or contribute their 
 ## Setup
 
 ```bash
-# 1. Install dependencies
+corepack enable
 yarn install
-
-# 2. Configure environment variables
-cp .env.example .env
-# Fill in your Firebase and Google Maps credentials in .env
-
-# 3. Start the dev server
+cp .env.example .env   # fill in Firebase and Google Maps credentials
 yarn dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:5173](http://localhost:5173).
 
-## Environment Variables
+## Environment variables
 
 | Variable                            | Description                  |
 | ----------------------------------- | ---------------------------- |
@@ -49,13 +58,48 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Scripts
 
-| Command        | Description                      |
-| -------------- | -------------------------------- |
-| `yarn dev`     | Start development server         |
-| `yarn build`   | Build for production             |
-| `yarn preview` | Preview production build locally |
+| Command        | Description                        |
+| -------------- | ---------------------------------- |
+| `yarn dev`     | Start the development server       |
+| `yarn build`   | Typecheck and build for production |
+| `yarn preview` | Preview the production build       |
+| `yarn lint`    | Run ESLint                         |
+| `yarn format`  | Format with Prettier               |
 
-## Firebase Firestore Structure
+## Routes
+
+| Path                         | Page                                 |
+| ---------------------------- | ------------------------------------ |
+| `/`                          | Map and nearby mosques               |
+| `/mosque/:placeId`           | Mosque details and prayer times      |
+| `/mosque/:placeId/timetable` | Weekly / monthly printable timetable |
+| `/mosque/:placeId/qr`        | QR code card                         |
+| `/mosque/:placeId/display`   | Full-screen display mode             |
+| `/mosques`, `/mosques/:area` | Mosque directory                     |
+| `/bookmarks`                 | Saved mosques                        |
+| `/about`, `/support`         | About and support                    |
+| `/privacy`, `/terms`         | Legal pages                          |
+
+## Project structure
+
+```
+src/
+  pages/        route components
+  components/   feature components (ui/ holds shadcn primitives)
+  hooks/        data and browser hooks (SWR, geolocation, theme)
+  services/     Firestore, AlAdhan, reminders, reports
+  store/        Zustand stores (settings persisted to localStorage)
+  i18n/         en.ts, bn.ts strings and pages.ts long-form copy
+  lib/          helpers (dayjs, geo, QR card rendering, schedules)
+public/         static assets, og-image.png, sitemap.xml, robots.txt
+```
+
+## Prayer times model
+
+- **Saved times are iqamah (jama'ah) times** entered by the community and stored in Firestore.
+- **Calculated times are adhan times** from AlAdhan, using the calculation method and Asr school chosen in Settings.
+
+## Firestore structure
 
 ```
 mosques/
@@ -64,37 +108,30 @@ mosques/
     address: string
     latitude: number
     longitude: number
-    lastUpdated: Timestamp   // server time of the latest edit
-    updatedBy: string        // Firebase Auth uid of the latest editor
-    prayerTimes/
-      fajr: string           // e.g. "5:00 AM"
-      dhuhr: string
-      asr: string
-      maghrib: string
-      isha: string
-      jummah: string         // optional, may be ""
-      lastUpdated: string | null
-    revisions/               // subcollection, one document per edit
-      {revisionId}/
-        uid: string
-        createdAt: Timestamp
-        oldTimes: map | null
-        newTimes: map
+    prayerTimes: { fajr, dhuhr, asr, maghrib, isha, jummah?, lastUpdated? }  // "H:MM AM/PM"
+    adhanTimes?: { fajr?, dhuhr?, asr?, maghrib?, isha?, jummah? }
+    lastUpdated: Timestamp     // server time of the latest edit
+    updatedBy: string          // uid of the latest editor
+    lastConfirmedAt?: Timestamp
+    confirmCount?: number
+    revisions/{revisionId}     // append-only edit history
+      uid, createdAt, oldTimes, newTimes, adhanTimes?
+
+reports/{reportId}             // create-only problem reports
+  placeId, name, type, note, uid, createdAt, status
 ```
 
-## Firebase Auth & Security Rules
+## Auth and security rules
 
-The app signs every visitor in with **Firebase Anonymous Authentication** on startup, so each edit can be attributed to a uid. Enable it in the Firebase console under **Authentication → Sign-in method → Anonymous**.
+Every visitor is signed in with **Firebase Anonymous Authentication**, so edits can be attributed to a uid. Enable it under **Authentication → Sign-in method → Anonymous**.
 
-Every save writes the mosque document and a new `revisions` entry in one batch. The rules in [`firestore.rules`](firestore.rules) enforce:
+The rules in [`firestore.rules`](firestore.rules) enforce:
 
-- Public read for mosques and revisions.
-- Writes require an authenticated (anonymous is fine) user.
-- Only the expected fields are allowed, `updatedBy`/`uid` must match the caller, and timestamps must be server time.
-- The five daily prayer times must match the `H:MM AM/PM` format used by the app; Jumu'ah is optional.
-- Revisions are append-only; mosques and revisions cannot be deleted from the client.
-
-Deploy the rules with the Firebase CLI:
+- Public reads for mosques and revisions; reports are write-only.
+- Writes need a signed-in user, an allowed set of fields, a matching `uid` / `updatedBy`, and server timestamps.
+- Times must use the `H:MM AM/PM` format; Jumu'ah is optional.
+- "Times still correct?" may only increment `confirmCount` by one.
+- Revisions are append-only, and nothing can be deleted from the client.
 
 ```bash
 firebase deploy --only firestore:rules
@@ -102,17 +139,19 @@ firebase deploy --only firestore:rules
 
 Bulk imports via `src/services/import-mosques.ts` do not satisfy these rules; run them against the emulator or with the Admin SDK.
 
-## PWA Installation
+## Install as an app
 
-After opening the app in a supported browser (Chrome, Edge, Safari on iOS), you will see an **Install** prompt. On iOS, use **Share → Add to Home Screen**.
+In Chrome or Edge, use the **Install** prompt. On iOS Safari, use **Share → Add to Home Screen**.
 
-## Tech Stack
+## Tech stack
 
-- **Vite** – Build tool
-- **React 19** + **TypeScript**
-- **Tailwind CSS v4** – Utility-first CSS
-- **shadcn/ui** – Accessible UI components
-- **React Router v7** – Client-side routing
-- **@vis.gl/react-google-maps** – Google Maps integration
-- **Firebase JS SDK v11** – Firestore backend
-- **vite-plugin-pwa** – Service worker & manifest generation
+- Vite 7, React 19, TypeScript 6
+- Tailwind CSS v4, shadcn/ui, Radix UI, lucide-react
+- React Router v7, SWR, Zustand, dayjs
+- @vis.gl/react-google-maps (Maps JavaScript + Places API)
+- Firebase JS SDK v12 (Firestore, Anonymous Auth)
+- vite-plugin-pwa (Workbox)
+
+## Support
+
+The app is free and ad-free. If it's useful to you, consider [supporting it](https://mpt.life/support).

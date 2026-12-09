@@ -20,7 +20,7 @@ interface PageContent {
     title: string;
     steps: { title: string; description: string }[];
     faqTitle: string;
-    faq: { question: string; answer: string }[];
+    faq: { question: string; answer: string; link?: { to: string; label: string } }[];
     disclaimer: string;
   };
   about: {
@@ -116,6 +116,12 @@ const en: PageContent = {
       {
         question: 'How do I change the search radius or calculation method?',
         answer: 'Open Settings and choose the radius, calculation method and Asr school you want.',
+      },
+      {
+        question: 'How can I support the app?',
+        answer:
+          'The app is free and ad-free. You can contribute from the Support page to help cover server and API costs, keep mosque times up to date, share it with your community, or send feedback.',
+        link: { to: '/support', label: 'Go to Support page' },
       },
     ],
     disclaimer: 'Prayer times are provided for informational purposes only.',
@@ -351,6 +357,12 @@ const bn: PageContent = {
       {
         question: 'খোঁজার দূরত্ব বা হিসাবের পদ্ধতি কীভাবে বদলাব?',
         answer: 'সেটিংসে গিয়ে পছন্দমতো দূরত্ব, হিসাবের পদ্ধতি ও আসরের মাযহাব বেছে নিন।',
+      },
+      {
+        question: 'অ্যাপটিকে কীভাবে সহায়তা করতে পারি?',
+        answer:
+          'অ্যাপটি বিনামূল্যে ও বিজ্ঞাপনমুক্ত। সার্ভার ও API খরচ মেটাতে সহায়তা পাতা থেকে অবদান রাখতে পারেন, মসজিদের সময় হালনাগাদ রাখতে পারেন, কমিউনিটির সাথে শেয়ার করতে পারেন বা মতামত পাঠাতে পারেন।',
+        link: { to: '/support', label: 'সহায়তা পাতায় যান' },
       },
     ],
     disclaimer: 'নামাজের সময় শুধুমাত্র তথ্যের জন্য দেওয়া হয়েছে।',

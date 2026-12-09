@@ -9,7 +9,10 @@
       try {
         var s = JSON.parse(localStorage.getItem('mpt-settings') || '{}').state || {};
         var t = s.theme || (s.darkMode ? 'dark' : 'system');
-        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        if (
+          t === 'dark' ||
+          (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
           document.documentElement.classList.add('dark');
         }
       } catch (e) {}
@@ -17,28 +20,62 @@
 
     <!-- Primary SEO -->
     <title>Mosque Prayer Times — Find Nearby Mosques &amp; Salah Times</title>
-    <meta name="description" content="Find mosques near you and get accurate daily prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha). Fast, reliable, and works as an installable PWA." />
-    <meta name="keywords" content="mosque, prayer times, salah, namaz, masjid, fajr, dhuhr, asr, maghrib, isha, Islamic prayer, nearby mosque, Muslim" />
+    <meta
+      name="description"
+      content="Find mosques near you and their jama’ah (iqamah) times, kept up to date by the community. Prayer reminders, monthly timetables and QR codes. Free, ad-free and installable."
+    />
+    <meta
+      name="keywords"
+      content="mosque, masjid, prayer times, salah, namaz, iqamah, jamaah, jama'ah, fajr, dhuhr, asr, maghrib, isha, jummah, nearby mosque, mosque near me, prayer timetable, Bangladesh, Dhaka, Muslim"
+    />
     <meta name="author" content="Mosque Prayer Times" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="format-detection" content="telephone=no" />
     <link rel="canonical" href="https://mpt.life/" />
+    <link rel="alternate" hreflang="en" href="https://mpt.life/" />
+    <link rel="alternate" hreflang="bn" href="https://mpt.life/" />
+    <link rel="alternate" hreflang="x-default" href="https://mpt.life/" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mpt.life/" />
-    <meta property="og:title" content="Mosque Prayer Times — Find Nearby Mosques &amp; Salah Times" />
-    <meta property="og:description" content="Find mosques near you and get accurate daily prayer times. Fast, reliable, and works as an installable PWA." />
-    <meta property="og:image" content="https://mpt.life/icons/icon-512x512.png" />
-    <meta property="og:image:alt" content="Mosque Prayer Times app icon" />
     <meta property="og:site_name" content="Mosque Prayer Times" />
+    <meta
+      property="og:title"
+      content="Mosque Prayer Times — Find Nearby Mosques &amp; Salah Times"
+    />
+    <meta
+      property="og:description"
+      content="Find nearby mosques and their community-updated jama’ah times. Reminders, timetables and QR codes. Free and ad-free."
+    />
+    <meta property="og:image" content="https://mpt.life/og-image.png" />
+    <meta property="og:image:secure_url" content="https://mpt.life/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Mosque Prayer Times — find nearby mosques and jama’ah times"
+    />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="bn_BD" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://mpt.life/" />
-    <meta name="twitter:title" content="Mosque Prayer Times — Find Nearby Mosques &amp; Salah Times" />
-    <meta name="twitter:description" content="Find mosques near you and get accurate daily prayer times. Fast, reliable, and works as an installable PWA." />
-    <meta name="twitter:image" content="https://mpt.life/icons/icon-512x512.png" />
+    <meta
+      name="twitter:title"
+      content="Mosque Prayer Times — Find Nearby Mosques &amp; Salah Times"
+    />
+    <meta
+      name="twitter:description"
+      content="Find nearby mosques and their community-updated jama’ah times. Reminders, timetables and QR codes. Free and ad-free."
+    />
+    <meta name="twitter:image" content="https://mpt.life/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Mosque Prayer Times — find nearby mosques and jama’ah times"
+    />
 
     <!-- PWA / Mobile -->
     <meta name="application-name" content="MasjidTimes" />
@@ -46,9 +83,55 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="msapplication-TileColor" content="#16a34a" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <!-- Performance -->
+    <link rel="preconnect" href="https://maps.googleapis.com" />
+    <link rel="preconnect" href="https://maps.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://firestore.googleapis.com" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://mpt.life/#website",
+            "url": "https://mpt.life/",
+            "name": "Mosque Prayer Times",
+            "alternateName": "MasjidTimes",
+            "inLanguage": ["en", "bn"]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://mpt.life/#app",
+            "name": "Mosque Prayer Times",
+            "url": "https://mpt.life/",
+            "description": "Find nearby mosques and their community-updated jama’ah times, with prayer reminders, monthly timetables and QR codes.",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "image": "https://mpt.life/og-image.png",
+            "inLanguage": ["en", "bn"],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
+    <noscript>
+      <h1>Mosque Prayer Times</h1>
+      <p>
+        Find nearby mosques and their community-updated jama’ah times. Please enable JavaScript to
+        use this app.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

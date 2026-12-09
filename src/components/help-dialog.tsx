@@ -7,13 +7,23 @@ import {
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useI18n, usePageContent } from '@/i18n';
-import { Bookmark, HelpCircle, MapPin, Navigation, Search, Settings2 } from 'lucide-react';
+import {
+  Bookmark,
+  ChevronRight,
+  HelpCircle,
+  MapPin,
+  Navigation,
+  Search,
+  Settings2,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const STEP_ICONS = [Navigation, Search, MapPin, Bookmark, Settings2];
 
@@ -45,19 +55,19 @@ export const HelpDialog = () => {
           {help.steps.map((step, index) => {
             const Icon = STEP_ICONS[index] ?? HelpCircle;
             return (
-            <li key={index} className="flex gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent">
-                <Icon className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-foreground">
-                  {formatNumber(index + 1)}. {step.title}
-                </h3>
-                <p className="mt-0.5 text-sm text-muted-foreground leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            </li>
+              <li key={index} className="flex gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent">
+                  <Icon className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-foreground">
+                    {formatNumber(index + 1)}. {step.title}
+                  </h3>
+                  <p className="mt-0.5 text-sm text-muted-foreground leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </li>
             );
           })}
         </ol>
@@ -74,7 +84,20 @@ export const HelpDialog = () => {
                   {help.faq.map((faqItem) => (
                     <div key={faqItem.question} className="flex flex-col py-2">
                       <dt className="font-semibold text-foreground">{faqItem.question}</dt>
-                      <dd className="text-muted-foreground">{faqItem.answer}</dd>
+                      <dd className="text-muted-foreground">
+                        {faqItem.answer}
+                        {faqItem.link && (
+                          <DialogClose asChild>
+                            <Link
+                              to={faqItem.link.to}
+                              className="mt-1 flex w-fit items-center gap-0.5 font-medium text-primary hover:underline"
+                            >
+                              {faqItem.link.label}
+                              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                            </Link>
+                          </DialogClose>
+                        )}
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -83,9 +106,7 @@ export const HelpDialog = () => {
           </Accordion>
         </div>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          {help.disclaimer}
-        </p>
+        <p className="mt-4 text-center text-xs text-muted-foreground">{help.disclaimer}</p>
       </DialogContent>
     </Dialog>
   );

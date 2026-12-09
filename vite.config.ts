@@ -43,6 +43,7 @@ export default defineConfig({
       workbox: {
         importScripts: ['/sw-notifications.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/og-image.png'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -79,5 +80,5 @@ export default defineConfig({
   },
   server: {
     allowedHosts: ['localhost', 'dev.mpt.life'],
-  }
+  },
 });

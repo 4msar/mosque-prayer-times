@@ -1,5 +1,5 @@
 import { collection, doc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import type { PrayerTimes } from '@/types';
+import type { IqamahTimes, PrayerTimes } from '@/types';
 import { db, ensureSignedIn } from './firebaseConfig';
 
 export async function savePrayerTimes({
@@ -7,11 +7,13 @@ export async function savePrayerTimes({
   place,
   previous,
   prayerTimes,
+  iqamahTimes,
 }: {
   placeId: string;
   place: google.maps.places.Place;
   previous: PrayerTimes | null;
   prayerTimes: PrayerTimes;
+  iqamahTimes?: IqamahTimes;
 }) {
   const user = await ensureSignedIn();
   const mosqueRef = doc(db, 'mosques', placeId);
@@ -24,6 +26,7 @@ export async function savePrayerTimes({
     latitude: place.location?.lat() ?? 0,
     longitude: place.location?.lng() ?? 0,
     prayerTimes,
+    ...(iqamahTimes ? { iqamahTimes } : {}),
     lastUpdated: serverTimestamp(),
     updatedBy: user.uid,
   });
@@ -32,6 +35,7 @@ export async function savePrayerTimes({
     createdAt: serverTimestamp(),
     oldTimes: previous,
     newTimes: prayerTimes,
+    ...(iqamahTimes ? { iqamahTimes } : {}),
   });
 
   await batch.commit();

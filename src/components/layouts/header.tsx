@@ -1,4 +1,5 @@
 import { SettingsDialog } from '@/components/settings-dialog';
+import { useT } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import { ArrowLeft, Bookmark } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -17,6 +18,7 @@ export const Header = ({ mosqueDetailsPage, title }: HeaderProps) => {
   const isBookmarksPage = location.pathname === '/bookmarks';
   const navigate = useNavigate();
   const showBack = mosqueDetailsPage || !!title;
+  const t = useT();
 
   const backHeader = (
     <>
@@ -25,12 +27,12 @@ export const Header = ({ mosqueDetailsPage, title }: HeaderProps) => {
         size="icon"
         onClick={() => navigate(-1)}
         className="-ml-2 shrink-0 rounded-full"
-        aria-label="Go back"
+        aria-label={t('common.back')}
       >
         <ArrowLeft className="h-5 w-5" />
       </Button>
       <h1 className="min-w-0 truncate text-base font-semibold">
-        {title ?? location?.state?.name ?? 'Mosque Details'}
+        {title ?? location?.state?.name ?? t('header.mosqueDetails')}
       </h1>
     </>
   );
@@ -40,14 +42,14 @@ export const Header = ({ mosqueDetailsPage, title }: HeaderProps) => {
       <img src="/icons/icon-512x512.png" alt="" className="h-9 w-9 shrink-0 rounded-full" />
       <div className="min-w-0">
         <h1 className="text-base font-semibold leading-tight">
-          <span className="hidden md:inline">Mosque Prayer Times</span>
+          <span className="hidden md:inline">{t('app.name')}</span>
           <span className="md:hidden">
-            <span className="sr-only">Mosque Prayer Times — </span>MPT.life
+            <span className="sr-only">{t('app.name')} — </span>{t('app.shortName')}
           </span>
         </h1>
         <p className="truncate text-xs text-muted-foreground">
-          <span className="hidden md:inline">Find nearby mosques and their prayer times</span>
-          <span className="md:hidden">Nearby mosques &amp; prayer times</span>
+          <span className="hidden md:inline">{t('app.tagline')}</span>
+          <span className="md:hidden">{t('app.taglineShort')}</span>
         </p>
       </div>
     </Link>
@@ -60,7 +62,7 @@ export const Header = ({ mosqueDetailsPage, title }: HeaderProps) => {
       <nav aria-label="Main" className="ml-auto flex shrink-0 items-center gap-0.5">
         <Link
           to="/bookmarks"
-          aria-label={`Bookmarks${bookmarks.length ? ` (${bookmarks.length})` : ''}`}
+          aria-label={`${t('header.bookmarks')}${bookmarks.length ? ` (${bookmarks.length})` : ''}`}
           aria-current={isBookmarksPage ? 'page' : undefined}
           className={cn(
             'relative inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',

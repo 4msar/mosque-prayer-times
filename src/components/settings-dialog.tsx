@@ -18,19 +18,22 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useT, type TranslationKey } from '@/i18n';
 import { ALADHAN_METHODS, ALADHAN_SCHOOLS } from '@/services/aladhan';
 import { useSettingsStore, type ThemePreference } from '@/store/settings-store';
 import { useUiStore } from '@/store/ui-store';
 import { Close as DialogClose } from '@radix-ui/react-dialog';
-import { ArrowUpDown, SunMoon, Clock, MapPin, Moon, Settings2, Star, Sun } from 'lucide-react';
+import { ArrowUpDown, Bell, Clock, MapPin, Moon, Settings2, Star, Sun, SunMoon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { LanguageSwitcher } from './language-switcher';
+import { ReminderSettings } from './reminder-settings';
 
 const RADIUS_OPTIONS = [100, 500, 1000, 2000];
 
-const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: SunMoon },
+const THEME_OPTIONS: { value: ThemePreference; label: TranslationKey; icon: typeof Sun }[] = [
+  { value: 'light', label: 'settings.themeLight', icon: Sun },
+  { value: 'dark', label: 'settings.themeDark', icon: Moon },
+  { value: 'system', label: 'settings.themeSystem', icon: SunMoon },
 ];
 
 const optionClass = (active: boolean) =>
@@ -52,6 +55,7 @@ export function SettingsDialog() {
     setAladhan,
   } = useSettingsStore();
   const { settingsOpen, setSettingsOpen } = useUiStore();
+  const t = useT();
 
   return (
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
@@ -60,7 +64,7 @@ export function SettingsDialog() {
           variant="ghost"
           size="icon"
           className="rounded-full text-muted-foreground hover:text-foreground"
-          aria-label="Settings"
+          aria-label={t('settings.title')}
         >
           <Settings2 className="h-5 w-5" />
         </Button>
@@ -70,7 +74,7 @@ export function SettingsDialog() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Settings2 className="h-4 w-4" />
-            Settings
+            {t('settings.title')}
           </DialogTitle>
         </DialogHeader>
 
@@ -78,17 +82,21 @@ export function SettingsDialog() {
           <TabsList className="grid h-auto w-full grid-cols-2">
             <TabsTrigger value="general" className="min-h-10 gap-1.5 text-sm">
               <Settings2 className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">General</span>
+              <span className="truncate">{t('settings.tab.general')}</span>
             </TabsTrigger>
             <TabsTrigger value="prayer-times" className="min-h-10 gap-1.5 text-sm">
               <Clock className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Prayer Times</span>
+              <span className="truncate">{t('settings.tab.prayerTimes')}</span>
+            </TabsTrigger>
+            <TabsTrigger value="reminders" className="flex-1 gap-1 text-xs sm:gap-1.5 sm:text-sm w-full sm:w-auto">
+              <Bell className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t('settings.tab.reminders')}</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="general" className="space-y-6 pt-4">
             <fieldset className="space-y-3">
-              <legend className="text-sm font-medium">Appearance</legend>
+              <legend className="text-sm font-medium">{t('settings.appearance')}</legend>
               <div className="grid grid-cols-3 gap-2">
                 {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
                   <button
@@ -99,7 +107,7 @@ export function SettingsDialog() {
                     className={optionClass(theme === value)}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
@@ -107,12 +115,16 @@ export function SettingsDialog() {
 
             <div className="border-t" />
 
+            <LanguageSwitcher />
+
+            <div className="border-t" />
+
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="set-location-from-map" className="text-sm font-medium">
-                  Set location from map
+                  {t('settings.locationFromMap')}
                 </Label>
-                <p className="text-xs text-muted-foreground">Set location from the map</p>
+                <p className="text-xs text-muted-foreground">{t('settings.locationFromMapHint')}</p>
               </div>
               <DialogClose asChild>
                 <Button
@@ -132,9 +144,9 @@ export function SettingsDialog() {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <Label className="text-sm font-medium">Search Radius</Label>
+                  <Label className="text-sm font-medium">{t('settings.radius')}</Label>
                   <p className="text-xs text-muted-foreground">
-                    Distance to search for nearby mosques
+                    {t('settings.radiusHint')}
                   </p>
                 </div>
                 <span className="shrink-0 rounded-md bg-accent px-2 py-0.5 text-sm font-semibold text-accent-foreground">
@@ -169,7 +181,7 @@ export function SettingsDialog() {
               </div>
 
               <p className="wrap-break-word text-xs italic text-muted-foreground">
-                Max search result count is 20, and the radius is the distance from your location.
+                {t('settings.radiusNote')}
               </p>
             </div>
 
@@ -177,8 +189,8 @@ export function SettingsDialog() {
 
             <div className="space-y-3">
               <div>
-                <Label className="text-sm font-medium">Sort Results By</Label>
-                <p className="text-xs text-muted-foreground">How nearby mosques are ranked</p>
+                <Label className="text-sm font-medium">{t('settings.sortBy')}</Label>
+                <p className="text-xs text-muted-foreground">{t('settings.sortByHint')}</p>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -188,7 +200,7 @@ export function SettingsDialog() {
                   className={optionClass(rankPreference === 'DISTANCE')}
                 >
                   <ArrowUpDown className="h-3.5 w-3.5" />
-                  Distance
+                  {t('settings.sort.distance')}
                 </button>
                 <button
                   type="button"
@@ -197,7 +209,7 @@ export function SettingsDialog() {
                   className={optionClass(rankPreference === 'POPULARITY')}
                 >
                   <Star className="h-3.5 w-3.5" />
-                  Popularity
+                  {t('settings.sort.popularity')}
                 </button>
               </div>
             </div>
@@ -207,11 +219,9 @@ export function SettingsDialog() {
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <Label htmlFor="aladhan-enabled" className="text-sm font-medium">
-                  Use AlAdhan API
+                  {t('settings.aladhan')}
                 </Label>
-                <p className="text-xs text-muted-foreground">
-                  Show prayer times from AlAdhan.com when no times are saved
-                </p>
+                <p className="text-xs text-muted-foreground">{t('settings.aladhanHint')}</p>
               </div>
               <Switch
                 id="aladhan-enabled"
@@ -227,7 +237,7 @@ export function SettingsDialog() {
 
                 <div className="rounded-lg border bg-accent/60 p-3">
                   <p className="text-xs text-accent-foreground">
-                    Prayer times will be fetched from{' '}
+                    {t('settings.aladhanInfoBefore')}{' '}
                     <a
                       href="https://aladhan.com"
                       target="_blank"
@@ -236,23 +246,21 @@ export function SettingsDialog() {
                     >
                       AlAdhan.com
                     </a>{' '}
-                    based on your current location when no saved times exist for a mosque.
+                    {t('settings.aladhanInfoAfter')}
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="aladhan-method" className="text-sm font-medium">
-                    Calculation Method
+                    {t('settings.method')}
                   </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Islamic authority used for prayer time calculations
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t('settings.methodHint')}</p>
                   <Select
                     value={String(aladhan.method)}
                     onValueChange={(val) => setAladhan({ method: Number(val) })}
                   >
                     <SelectTrigger id="aladhan-method" className="w-full">
-                      <SelectValue placeholder="Select method" />
+                      <SelectValue placeholder={t('settings.methodPlaceholder')} />
                     </SelectTrigger>
                     <SelectContent className="max-h-64">
                       {ALADHAN_METHODS.map((m) => (
@@ -266,17 +274,15 @@ export function SettingsDialog() {
 
                 <div className="space-y-2">
                   <Label htmlFor="aladhan-school" className="text-sm font-medium">
-                    Juristic School (Asr)
+                    {t('settings.school')}
                   </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Determines Asr prayer time calculation
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t('settings.schoolHint')}</p>
                   <Select
                     value={String(aladhan.school)}
                     onValueChange={(val) => setAladhan({ school: Number(val) })}
                   >
                     <SelectTrigger id="aladhan-school" className="w-full">
-                      <SelectValue placeholder="Select school" />
+                      <SelectValue placeholder={t('settings.schoolPlaceholder')} />
                     </SelectTrigger>
                     <SelectContent>
                       {ALADHAN_SCHOOLS.map((s) => (
@@ -290,6 +296,10 @@ export function SettingsDialog() {
               </>
             )}
           </TabsContent>
+
+          <TabsContent value="reminders" className="pt-4">
+            <ReminderSettings />
+          </TabsContent>
         </Tabs>
 
         <div className="border-t pt-3 flex items-center justify-center gap-3 text-xs text-muted-foreground">
@@ -298,7 +308,7 @@ export function SettingsDialog() {
               to="/about"
               className="inline-flex min-h-11 items-center px-1 transition-colors hover:text-foreground"
             >
-              About
+              {t('settings.about')}
             </Link>
           </DialogClose>
           <span aria-hidden="true">&middot;</span>
@@ -307,7 +317,7 @@ export function SettingsDialog() {
               to="/privacy"
               className="inline-flex min-h-11 items-center px-1 transition-colors hover:text-foreground"
             >
-              Privacy
+              {t('settings.privacy')}
             </Link>
           </DialogClose>
           <span aria-hidden="true">&middot;</span>
@@ -316,7 +326,7 @@ export function SettingsDialog() {
               to="/terms"
               className="inline-flex min-h-11 items-center px-1 transition-colors hover:text-foreground"
             >
-              Terms
+              {t('settings.terms')}
             </Link>
           </DialogClose>
         </div>

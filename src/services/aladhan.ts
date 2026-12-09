@@ -1,3 +1,4 @@
+import { pruneCache, readCache, writeCache } from '@/lib/local-cache';
 import type { PrayerTimes } from '@/types';
 
 export const ALADHAN_METHODS: { value: number; label: string }[] = [
@@ -69,31 +70,97 @@ function to12Hour(time24: string): string {
   return `${hour12}:${minute} ${ampm}`;
 }
 
+const CACHE_PREFIX = 'mpt:aladhan';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const coordKey = (lat: number, lng: number) => `${lat.toFixed(2)},${lng.toFixed(2)}`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function toPrayerTimes(t: AladhanTimings): PrayerTimes {
+  return {
+    fajr: to12Hour(t.Fajr),
+    dhuhr: to12Hour(t.Dhuhr),
+    asr: to12Hour(t.Asr),
+    maghrib: to12Hour(t.Maghrib),
+    isha: to12Hour(t.Isha),
+    jummah: to12Hour(t.Dhuhr),
+    lastUpdated: null,
+  };
+}
+
+let pruned = false;
+function pruneOnce() {
+  if (pruned) return;
+  pruned = true;
+  pruneCache(`${CACHE_PREFIX}:day:`, 3 * DAY_MS);
+  pruneCache(`${CACHE_PREFIX}:cal:`, 62 * DAY_MS);
+}
+
 export async function fetchAladhanPrayerTimes(
   latitude: number,
   longitude: number,
   method: number,
-  school: number
+  school: number,
+  date: Date = new Date()
 ): Promise<PrayerTimes | null> {
+  pruneOnce();
+  const cacheKey = `${CACHE_PREFIX}:day:${isoDate(date)}:${coordKey(latitude, longitude)}:${method}:${school}`;
+  const cached = readCache<PrayerTimes>(cacheKey);
+  if (cached) return cached;
+
   try {
-    const today = new Date();
-    const date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-    const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${latitude}&longitude=${longitude}&method=${method}&school=${school}`;
+    const day = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
+    const url = `https://api.aladhan.com/v1/timings/${day}?latitude=${latitude}&longitude=${longitude}&method=${method}&school=${school}`;
     const res = await fetch(url);
     if (!res.ok) return null;
     const json: AladhanResponse = await res.json();
     if (json.code !== 200) return null;
 
-    const t = json.data.timings;
-    return {
-      fajr: to12Hour(t.Fajr),
-      dhuhr: to12Hour(t.Dhuhr),
-      asr: to12Hour(t.Asr),
-      maghrib: to12Hour(t.Maghrib),
-      isha: to12Hour(t.Isha),
-      jummah: to12Hour(t.Dhuhr),
-      lastUpdated: null,
-    };
+    const times = toPrayerTimes(json.data.timings);
+    writeCache(cacheKey, times);
+    return times;
+  } catch {
+    return null;
+  }
+}
+
+export interface CalendarDay {
+  date: string;
+  times: PrayerTimes;
+}
+
+interface AladhanCalendarResponse {
+  code: number;
+  data: { timings: AladhanTimings; date: { gregorian: { date: string } } }[];
+}
+
+export async function fetchAladhanCalendar(
+  latitude: number,
+  longitude: number,
+  method: number,
+  school: number,
+  year: number,
+  month: number
+): Promise<CalendarDay[] | null> {
+  pruneOnce();
+  const cacheKey = `${CACHE_PREFIX}:cal:${year}-${pad(month)}:${coordKey(latitude, longitude)}:${method}:${school}`;
+  const cached = readCache<CalendarDay[]>(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${latitude}&longitude=${longitude}&method=${method}&school=${school}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json: AladhanCalendarResponse = await res.json();
+    if (json.code !== 200 || !Array.isArray(json.data)) return null;
+
+    const days = json.data.map(({ timings, date }) => {
+      const [d, m, y] = date.gregorian.date.split('-');
+      return { date: `${y}-${m}-${d}`, times: toPrayerTimes(timings) };
+    });
+    writeCache(cacheKey, days);
+    return days;
   } catch {
     return null;
   }

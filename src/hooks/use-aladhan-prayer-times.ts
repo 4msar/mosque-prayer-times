@@ -5,18 +5,21 @@ import useSWR from 'swr';
 
 type Coords = { latitude: number; longitude: number } | undefined;
 
-const fetcher = async ([, lat, lng, method, school]: [string, number, number, number, number]): Promise<PrayerTimes | null> => {
+type Key = [string, number, number, number, number, string];
+
+const fetcher = async ([, lat, lng, method, school]: Key): Promise<PrayerTimes | null> => {
   return fetchAladhanPrayerTimes(lat, lng, method, school);
 };
 
-export const useAladhanPrayerTimes = (coords: Coords) => {
-  const { aladhan } = useSettingsStore();
+export const useAladhanPrayerTimes = (coords: Coords, options?: { force?: boolean }) => {
+  const aladhan = useSettingsStore((s) => s.aladhan);
 
-  const shouldFetch = aladhan.enabled && coords !== undefined;
+  const shouldFetch = (aladhan.enabled || options?.force) && coords !== undefined;
+  const today = new Date().toDateString();
 
   const { data, isLoading } = useSWR(
     shouldFetch
-      ? ['aladhan', coords!.latitude, coords!.longitude, aladhan.method, aladhan.school]
+      ? (['aladhan', coords!.latitude, coords!.longitude, aladhan.method, aladhan.school, today] as Key)
       : null,
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 60_000 * 5 }

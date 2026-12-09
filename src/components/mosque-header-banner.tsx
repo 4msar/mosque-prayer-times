@@ -1,6 +1,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MosqueDetailsContentProps } from '@/types';
+import { useT } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import useSWR from 'swr';
 import { Bookmark, ExternalLink, MapPin, Mosque, Phone, Star } from 'lucide-react';
@@ -14,6 +15,7 @@ export const MosqueHeaderBanner = ({
   initialDetails: Partial<MosqueDetailsContentProps>;
 }) => {
   const { addBookmark, removeBookmark, isBookmarked } = useSettingsStore();
+  const t = useT();
   const mosqueName = mosqueDetails.displayName ?? initialDetails.initialName;
   const mosqueAddress = mosqueDetails.formattedAddress ?? initialDetails.initialAddress;
   const placeId = mosqueDetails.id;
@@ -27,6 +29,8 @@ export const MosqueHeaderBanner = ({
         placeId,
         name: mosqueName ?? 'Unknown Mosque',
         address: mosqueAddress ?? '',
+        latitude: mosqueDetails.location?.lat() ?? initialDetails.initialLatitude,
+        longitude: mosqueDetails.location?.lng() ?? initialDetails.initialLongitude,
       });
     }
   };
@@ -98,7 +102,7 @@ export const MosqueHeaderBanner = ({
         <button
           type="button"
           onClick={handleBookmark}
-          aria-label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
+          aria-label={bookmarked ? t('bookmarks.remove') : t('bookmarks.add')}
           aria-pressed={bookmarked}
           className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-white"
         >

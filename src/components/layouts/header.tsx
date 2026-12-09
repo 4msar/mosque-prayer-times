@@ -1,4 +1,5 @@
 import { SettingsDialog } from '@/components/settings-dialog';
+import { useT } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import { ArrowLeft, Bookmark } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -10,14 +11,15 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
   const location = useLocation();
   const isBookmarksPage = location.pathname === '/bookmarks';
   const navigate = useNavigate();
+  const t = useT();
 
   const mosqueDetailsHeader = (
     <>
-      <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+      <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="shrink-0" aria-label={t('common.back')}>
         <ArrowLeft className="h-5 w-5" />
       </Button>
       <h1 className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">
-        {location?.state?.name ?? 'Mosque Details'}
+        {location?.state?.name ?? t('header.mosqueDetails')}
       </h1>
     </>
   );
@@ -31,14 +33,14 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
       </div>
       <div className="h-8 flex flex-col items-start justify-center gap-0.5">
         <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 leading-4 mt-2">
-          <span className="hidden md:block">Mosque Prayer Times</span>
-          <span className="block md:hidden">MPT.life</span>
+          <span className="hidden md:block">{t('app.name')}</span>
+          <span className="block md:hidden">{t('app.shortName')}</span>
         </h1>
         <p className="hidden text-sm text-gray-500 dark:text-gray-400 md:block">
-          Find nearby mosques and their prayer times
+          {t('app.tagline')}
         </p>
         <p className="block text-sm text-gray-500 dark:text-gray-400 md:hidden">
-          Mosque prayer times
+          {t('app.taglineShort')}
         </p>
       </div>
     </>
@@ -51,7 +53,7 @@ export const Header = ({ mosqueDetailsPage }: { mosqueDetailsPage?: boolean }) =
       <div className="ml-auto flex items-center gap-1">
         <Link
           to="/bookmarks"
-          aria-label="Bookmarks"
+          aria-label={t('header.bookmarks')}
           className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
         >
           <Bookmark

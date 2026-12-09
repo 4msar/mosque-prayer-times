@@ -1,11 +1,18 @@
 import { Header } from '@/components/layouts';
+import { BookmarkCard } from '@/components/bookmark-card';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
-import { Bookmark, BookmarkX, MapPin, MoveRight } from 'lucide-react';
+import { Bookmark, MoveRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function BookmarksPage() {
-  const { bookmarks, removeBookmark } = useSettingsStore();
+  const bookmarks = useSettingsStore((s) => s.bookmarks);
+  const myMosqueId = useSettingsStore((s) => s.myMosqueId);
+  const { t } = useI18n();
+  const sortedBookmarks = [...bookmarks].sort(
+    (a, b) => Number(b.placeId === myMosqueId) - Number(a.placeId === myMosqueId)
+  );
 
   return (
     <div className="flex h-dvh min-h-dvh flex-col">
@@ -16,7 +23,7 @@ export default function BookmarksPage() {
           <div className="mb-5 flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-green-600" />
             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-              Bookmarked Mosques
+              {t('bookmarks.title')}
             </h2>
             {bookmarks.length > 0 && (
               <span className="ml-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400">
@@ -31,61 +38,22 @@ export default function BookmarksPage() {
                 <Bookmark className="h-7 w-7 text-gray-400" />
               </div>
               <h3 className="mb-1 text-base font-medium text-gray-700 dark:text-gray-300">
-                No bookmarks yet
+                {t('bookmarks.emptyTitle')}
               </h3>
               <p className="mb-5 max-w-xs text-sm text-gray-500 dark:text-gray-400">
-                Bookmark mosques from their detail page so you can find them quickly later.
+                {t('bookmarks.emptyBody')}
               </p>
               <Button asChild size="sm" variant="default">
                 <Link to="/">
-                  Find nearby mosques
+                  {t('bookmarks.findNearby')}
                   <MoveRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>
             </div>
           ) : (
             <ul className="flex flex-col gap-3">
-              {bookmarks.map((mosque) => (
-                <li
-                  key={mosque.placeId}
-                  className="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-4 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-xl dark:bg-green-900/30">
-                    🕌
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to={`/mosque/${mosque.placeId}`}
-                      className="block truncate text-sm font-semibold text-gray-900 hover:text-green-700 dark:text-gray-100 dark:hover:text-green-400"
-                    >
-                      {mosque.name}
-                    </Link>
-                    {mosque.address && (
-                      <p className="mt-0.5 flex items-start gap-1 truncate text-xs text-gray-500 dark:text-gray-400">
-                        <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
-                        <span className="truncate">{mosque.address}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Button asChild size="sm" variant="ghost" className="h-8 px-3 text-xs text-green-700 hover:bg-green-50 hover:text-green-800 dark:text-green-400 dark:hover:bg-green-900/30">
-                      <Link to={`/?placeId=${mosque.placeId}`}>
-                        View
-                        <MoveRight className="ml-1 h-3.5 w-3.5" />
-                      </Link>
-                    </Button>
-                    <button
-                      type="button"
-                      onClick={() => removeBookmark(mosque.placeId)}
-                      aria-label="Remove bookmark"
-                      className="rounded-full p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/30 dark:hover:text-red-400"
-                    >
-                      <BookmarkX className="h-4 w-4" />
-                    </button>
-                  </div>
-                </li>
+              {sortedBookmarks.map((mosque) => (
+                <BookmarkCard key={mosque.placeId} mosque={mosque} />
               ))}
             </ul>
           )}

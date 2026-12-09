@@ -1,3 +1,4 @@
+import { detectLanguage, type Language } from '@/i18n/languages';
 import { DEFAULT_ALADHAN_SETTINGS, type AladhanSettings } from '@/services/aladhan';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -6,6 +7,13 @@ export interface BookmarkedMosque {
   placeId: string;
   name: string;
   address: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface ReminderSettings {
+  enabled: boolean;
+  minutesBefore: number;
 }
 
 export type RankPreference = 'DISTANCE' | 'POPULARITY';
@@ -17,6 +25,9 @@ interface SettingsState {
   bookmarks: BookmarkedMosque[];
   chooseLocationFromMap: boolean;
   aladhan: AladhanSettings;
+  language: Language;
+  myMosqueId: string | null;
+  reminders: ReminderSettings;
   setRadius: (radius: number) => void;
   setRankPreference: (pref: RankPreference) => void;
   setDarkMode: (dark: boolean) => void;
@@ -25,6 +36,9 @@ interface SettingsState {
   isBookmarked: (placeId: string) => boolean;
   setLocationFromMap: (chooseLocationFromMap: boolean) => void;
   setAladhan: (settings: Partial<AladhanSettings>) => void;
+  setLanguage: (language: Language) => void;
+  setMyMosque: (placeId: string | null) => void;
+  setReminders: (settings: Partial<ReminderSettings>) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -36,6 +50,9 @@ export const useSettingsStore = create<SettingsState>()(
       bookmarks: [],
       chooseLocationFromMap: false,
       aladhan: DEFAULT_ALADHAN_SETTINGS,
+      language: detectLanguage(),
+      myMosqueId: null,
+      reminders: { enabled: false, minutesBefore: 10 },
 
       setRadius: (radius) => set({ radius }),
       setRankPreference: (rankPreference) => set({ rankPreference }),
@@ -53,11 +70,18 @@ export const useSettingsStore = create<SettingsState>()(
         set({ bookmarks: [...bookmarks, mosque] });
       },
       removeBookmark: (placeId) =>
-        set({ bookmarks: get().bookmarks.filter((b) => b.placeId !== placeId) }),
+        set((state) => ({
+          bookmarks: state.bookmarks.filter((b) => b.placeId !== placeId),
+          myMosqueId: state.myMosqueId === placeId ? null : state.myMosqueId,
+        })),
       isBookmarked: (placeId) => get().bookmarks.some((b) => b.placeId === placeId),
       setLocationFromMap: (chooseLocationFromMap) => set({ chooseLocationFromMap }),
       setAladhan: (settings) =>
         set((state) => ({ aladhan: { ...state.aladhan, ...settings } })),
+      setLanguage: (language) => set({ language }),
+      setMyMosque: (myMosqueId) => set({ myMosqueId }),
+      setReminders: (settings) =>
+        set((state) => ({ reminders: { ...state.reminders, ...settings } })),
     }),
     {
       name: 'mpt-settings',
@@ -69,3 +93,8 @@ export const useSettingsStore = create<SettingsState>()(
     }
   )
 );
+
+export const selectMyMosque = (state: SettingsState): BookmarkedMosque | null =>
+  state.bookmarks.find((b) => b.placeId === state.myMosqueId) ?? null;
+
+export const useMyMosque = () => useSettingsStore(selectMyMosque);

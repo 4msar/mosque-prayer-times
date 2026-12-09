@@ -1,13 +1,25 @@
 import { Badge } from '@/components/ui/badge';
+import { prayerKeyLabel, useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { getNextPrayer, PRAYER_LABELS } from '@/services/helpers';
-import type { PrayerKey, PrayerTimes } from '@/types';
+import type { IqamahTimes, PrayerKey, PrayerTimes } from '@/types';
 
-export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }) => {
+export const PrayerTimesDisplay = ({
+  prayerTimes,
+  iqamahTimes,
+  adhanTimes,
+}: {
+  prayerTimes: PrayerTimes;
+  iqamahTimes?: IqamahTimes;
+  adhanTimes?: PrayerTimes | null;
+}) => {
+  const { t } = useI18n();
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {PRAYER_LABELS.map(({ key, label, arabicName, emoji }) => {
+      {PRAYER_LABELS.map(({ key, arabicName, emoji }) => {
         const isNext = getNextPrayer(prayerTimes) === key;
+        const iqamah = iqamahTimes?.[key];
+        const adhan = adhanTimes?.[key];
         return (
           <div
             key={key}
@@ -20,12 +32,12 @@ export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }
           >
             {isNext && (
               <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-green-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
-                Next
+                {t('common.next')}
               </span>
             )}
             <span className="text-xl leading-none">{emoji}</span>
             <span className="mt-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
-              {label}
+              {t(prayerKeyLabel(key))}
             </span>
             <span className="text-[10px] text-muted-foreground">{arabicName}</span>
             <Badge
@@ -39,6 +51,24 @@ export const PrayerTimesDisplay = ({ prayerTimes }: { prayerTimes: PrayerTimes }
             >
               {prayerTimes[key as PrayerKey]}
             </Badge>
+            {(iqamah || (adhan && key !== 'jummah')) && (
+              <dl className="mt-1.5 space-y-0.5 text-[10px] leading-tight text-muted-foreground">
+                {adhan && key !== 'jummah' && (
+                  <div className="flex justify-center gap-1">
+                    <dt>{t('prayer.adhan')}</dt>
+                    <dd className="font-medium tabular-nums">{adhan}</dd>
+                  </div>
+                )}
+                {iqamah && (
+                  <div className="flex justify-center gap-1">
+                    <dt>{t('prayer.iqamah')}</dt>
+                    <dd className="font-semibold tabular-nums text-gray-700 dark:text-gray-200">
+                      {iqamah}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
         );
       })}

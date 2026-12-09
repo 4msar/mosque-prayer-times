@@ -8,6 +8,9 @@ import PrivacyPage from '@/pages/PrivacyPage';
 import TermsPage from '@/pages/TermsPage';
 import SupportPage from '@/pages/SupportPage';
 import BookmarksPage from '@/pages/BookmarksPage';
+import TimetablePage from '@/pages/TimetablePage';
+import { PrayerReminderScheduler } from '@/components/prayer-reminder-scheduler';
+import { DocumentLanguage } from '@/components/document-language';
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '';
 
 export default function App() {
@@ -17,6 +20,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/mosque/:placeId" element={<MosqueDetailsPage />} />
+          <Route path="/mosque/:placeId/timetable" element={<TimetablePage />} />
           <Route path="/bookmarks" element={<BookmarksPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
@@ -24,7 +28,9 @@ export default function App() {
           <Route path="/support" element={<SupportPage />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        <PrayerReminderScheduler />
       </BrowserRouter>
+      <DocumentLanguage />
       <Toaster richColors position="top-center" />
     </APIProvider>
   );

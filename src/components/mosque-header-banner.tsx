@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MosqueDetailsContentProps } from '@/types';
+import { useT } from '@/i18n';
 import { useSettingsStore } from '@/store/settings-store';
 import dayjs from '@/lib/dayjs';
 import { Bookmark, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
@@ -14,6 +15,7 @@ export const MosqueHeaderBanner = ({
   initialDetails: Partial<MosqueDetailsContentProps>;
 }) => {
   const { addBookmark, removeBookmark, isBookmarked } = useSettingsStore();
+  const t = useT();
   const mosqueName = mosqueDetails.displayName ?? initialDetails.initialName;
   const mosqueAddress = mosqueDetails.formattedAddress ?? initialDetails.initialAddress;
   const placeId = mosqueDetails.id;
@@ -27,6 +29,8 @@ export const MosqueHeaderBanner = ({
         placeId,
         name: mosqueName ?? 'Unknown Mosque',
         address: mosqueAddress ?? '',
+        latitude: mosqueDetails.location?.lat() ?? initialDetails.initialLatitude,
+        longitude: mosqueDetails.location?.lng() ?? initialDetails.initialLongitude,
       });
     }
   };
@@ -81,7 +85,7 @@ export const MosqueHeaderBanner = ({
           <button
             type="button"
             onClick={handleBookmark}
-            aria-label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
+            aria-label={bookmarked ? t('bookmarks.remove') : t('bookmarks.add')}
             className="rounded-full p-1 transition-colors hover:bg-white/20"
           >
             <Bookmark

@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { RichText } from '@/components/rich-text';
 import { useI18n, usePageContent } from '@/i18n';
-
-const APP_VERSION = '1.0.0';
+import { useContactMailto } from '@/hooks/use-contact-mailto';
+import { APP_VERSION } from '@/lib/app-info';
 
 export default function AboutPage() {
   const { about, copyright } = usePageContent();
   const { t, fill } = useI18n();
+  const mailto = useContactMailto('support');
 
   useEffect(() => {
     document.title = `${about.title} - ${t('app.name')}`;
@@ -93,7 +94,7 @@ export default function AboutPage() {
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
             </Link>
             <a
-              href="mailto:contact@mpt.life"
+              href={mailto}
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
               {about.email}

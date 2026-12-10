@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo } from 'react';
 import { useI18n, usePageContent } from '@/i18n';
+import { useContactMailto } from '@/hooks/use-contact-mailto';
 
 const DEFAULT_PAYMENT_URL =
   'https://buy.polar.sh/polar_cl_1SeeNa4ZXfKkichP73cvNtZ2mKo9gYpITWAZ20gZult';
@@ -34,7 +35,7 @@ function getPaymentConfig(region?: string) {
   return {
     url: isBD ? BD_PAYMENT_URL : DEFAULT_PAYMENT_URL,
     amount: formattedAmount,
-    processor: isBD ? 'SupportKori' : 'International',
+    processor: isBD ? 'SupportKori' : 'Polar',
   };
 }
 
@@ -43,6 +44,7 @@ export default function SupportPage() {
   const payment = useMemo(() => getPaymentConfig(getLocaleRegion()), []);
   const { support } = usePageContent();
   const { t, fill } = useI18n();
+  const mailto = useContactMailto('feedback');
 
   const status = searchParams.get('status');
   const pay = searchParams.get('pay');
@@ -122,9 +124,17 @@ export default function SupportPage() {
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             {support.otherTitle}
           </h3>
-          <div className="flex flex-col gap-2">
+          <ul className="space-y-2 text-sm text-foreground/85">
+            {support.other.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <span className="mt-1.75 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col gap-2 pt-1">
             <a
-              href="mailto:contact@mpt.life"
+              href={mailto}
               className="flex min-h-12 items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
             >
               <span className="flex items-center gap-2">

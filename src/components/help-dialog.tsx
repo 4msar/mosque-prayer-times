@@ -29,7 +29,7 @@ const STEP_ICONS = [Navigation, Search, MapPin, Bookmark, Settings2];
 
 export const HelpDialog = () => {
   const { help } = usePageContent();
-  const { formatNumber } = useI18n();
+  const { formatNumber, t } = useI18n();
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -107,6 +107,31 @@ export const HelpDialog = () => {
         </div>
 
         <p className="mt-4 text-center text-xs text-muted-foreground">{help.disclaimer}</p>
+
+        <nav
+          aria-label={t('settings.links')}
+          className="flex items-center justify-center gap-1 text-xs text-muted-foreground"
+        >
+          {(
+            [
+              ['/about', t('settings.about')],
+              ['/privacy', t('settings.privacy')],
+              ['/terms', t('settings.terms')],
+            ] as const
+          ).map(([to, label], i) => (
+            <span key={to} className="flex items-center gap-1">
+              {i > 0 && <span aria-hidden="true">&middot;</span>}
+              <DialogClose asChild>
+                <Link
+                  to={to}
+                  className="inline-flex min-h-11 items-center rounded px-2 transition-colors hover:text-foreground"
+                >
+                  {label}
+                </Link>
+              </DialogClose>
+            </span>
+          ))}
+        </nav>
       </DialogContent>
     </Dialog>
   );

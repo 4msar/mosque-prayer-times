@@ -15,6 +15,11 @@ export interface LegalPage {
 
 interface PageContent {
   copyright: string;
+  contactEmail: {
+    supportSubject: string;
+    feedbackSubject: string;
+    body: string;
+  };
   help: {
     trigger: string;
     title: string;
@@ -52,6 +57,7 @@ interface PageContent {
     contribute: string;
     redirect: string;
     otherTitle: string;
+    other: string[];
     emailFeedback: string;
     github: string;
     footnote: string;
@@ -62,6 +68,11 @@ interface PageContent {
 
 const en: PageContent = {
   copyright: '© {year} Mosque Prayer Times. All rights reserved.',
+  contactEmail: {
+    supportSubject: 'Support request: Mosque Prayer Times',
+    feedbackSubject: 'Feedback: Mosque Prayer Times',
+    body: 'Assalamu alaikum,\n\n[Write your question, feedback or the problem you faced here. If it is about a specific mosque, please include its name and area.]\n\n\n---\nApp version: {version}\nPage: {page}\nDevice: {device}',
+  },
   help: {
     trigger: 'Help',
     title: 'How to use Mosque Prayer Times',
@@ -130,19 +141,23 @@ const en: PageContent = {
     title: 'About',
     version: 'Version {version}',
     intro:
-      'Find nearby mosques and their prayer times based on your location. Built for Muslims who want a fast, simple and reliable way to reach the jama’ah on time.',
+      'Find nearby mosques and their jama’ah times, kept up to date by the community. Free, ad-free and built to help you reach the congregation on time.',
     featuresTitle: 'Features',
     features: [
-      'Find mosques near your current location',
-      'See iqamah times shared by the community',
-      'Bookmark your favourite mosques',
-      'Prayer reminders and monthly timetables',
-      'English and Bangla',
-      'Light, dark and system themes',
-      'Works as an installable PWA',
+      'Nearby mosques on a map and in a list, with an adjustable search radius',
+      'Next jama’ah countdown and walking route to the nearest mosque',
+      'Add, update or confirm iqamah times, or report a problem',
+      'Calculated adhan times when a mosque has no saved times',
+      'Bookmarks and prayer reminders',
+      'Printable weekly and monthly timetables',
+      'QR code cards linking to a mosque’s live times',
+      'Full-screen display mode for screens inside a mosque',
+      'Mosque directory, filterable by area',
+      'English and Bangla, with light, dark and system themes',
+      'Installable app that opens even when offline',
     ],
     dataTitle: 'Data sources',
-    data: 'Mosque locations and details are powered by the **Google Places API**. Calculated prayer times come from the **Aladhan Prayer Times API**.',
+    data: 'Mosque locations and details come from the **Google Places API**. Iqamah (jama’ah) times are added and verified by the community. When a mosque has no saved times, calculated adhan times are shown from the **AlAdhan Prayer Times API**.',
     legalTitle: 'Legal & support',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
@@ -158,20 +173,26 @@ const en: PageContent = {
       'Your contribution helps keep Mosque Prayer Times running and improving. May Allah reward you for your generosity.',
     heading: 'Support Mosque Prayer Times',
     intro:
-      'Mosque Prayer Times is free for everyone. If you find it useful, you can contribute to help cover server costs, API fees and ongoing development.',
-    whyTitle: 'Why contribute?',
+      'Mosque Prayer Times is free for everyone, with no ads and no account required. If it helps you, a contribution keeps it running and growing.',
+    whyTitle: 'Where your contribution goes',
     why: [
-      'Keep the app free and ad-free for the community',
-      'Cover Google Places and prayer times API costs',
-      'Fund new features and improvements',
-      'Support maintenance and bug fixes',
+      'Google Maps and Places API usage',
+      'Hosting and database costs',
+      'New features and improvements',
+      'Maintenance and bug fixes',
     ],
-    payTitle: 'Contribute via payment',
+    payTitle: 'Make a contribution',
     payBody:
-      'Purchase an MPT Life premium subscription to support the project. Payments are processed securely through {processor}.',
-    contribute: 'Contribute — {amount}',
+      'Your contribution supports the project directly. Payments are processed securely by {processor}.',
+    contribute: 'Contribute {amount}',
     redirect: 'You will be redirected to a secure checkout page.',
     otherTitle: 'Other ways to help',
+    other: [
+      'Add or update the jama’ah times of your local mosque',
+      'Confirm times that are still correct, or report a problem',
+      'Print a QR code card or timetable for your mosque’s notice board',
+      'Share the app with family, friends and your mosque committee',
+    ],
     emailFeedback: 'Email us with feedback',
     github: 'Contribute on GitHub',
     footnote: 'Contributions are voluntary and do not affect access to app features.',
@@ -303,6 +324,11 @@ const en: PageContent = {
 
 const bn: PageContent = {
   copyright: '© {year} মসজিদের নামাজের সময়। সর্বস্বত্ব সংরক্ষিত।',
+  contactEmail: {
+    supportSubject: 'সহায়তার অনুরোধ: মসজিদের নামাজের সময়',
+    feedbackSubject: 'মতামত: মসজিদের নামাজের সময়',
+    body: 'আসসালামু আলাইকুম,\n\n[আপনার প্রশ্ন, মতামত বা যে সমস্যায় পড়েছেন তা এখানে লিখুন। নির্দিষ্ট কোনো মসজিদ নিয়ে হলে তার নাম ও এলাকা উল্লেখ করুন।]\n\n\n---\nঅ্যাপ সংস্করণ: {version}\nপেজ: {page}\nডিভাইস: {device}',
+  },
   help: {
     trigger: 'সাহায্য',
     title: 'কীভাবে ব্যবহার করবেন',
@@ -371,19 +397,23 @@ const bn: PageContent = {
     title: 'পরিচিতি',
     version: 'সংস্করণ {version}',
     intro:
-      'আপনার অবস্থান অনুযায়ী কাছের মসজিদ ও তাদের নামাজের সময় খুঁজুন। যারা সময়মতো জামাতে পৌঁছাতে একটি দ্রুত, সহজ ও নির্ভরযোগ্য উপায় চান, তাদের জন্য তৈরি।',
+      'কাছের মসজিদ ও তাদের জামাতের সময় খুঁজুন, যা কমিউনিটি নিয়মিত হালনাগাদ রাখে। বিনামূল্যে, বিজ্ঞাপনমুক্ত এবং সময়মতো জামাতে পৌঁছাতে সাহায্য করার জন্য তৈরি।',
     featuresTitle: 'ফিচারসমূহ',
     features: [
-      'আপনার বর্তমান অবস্থানের কাছের মসজিদ খুঁজুন',
-      'কমিউনিটির দেওয়া জামাতের সময় দেখুন',
-      'প্রিয় মসজিদ বুকমার্ক করুন',
-      'নামাজের রিমাইন্ডার ও মাসিক সময়সূচি',
-      'ইংরেজি ও বাংলা',
-      'লাইট, ডার্ক ও সিস্টেম থিম',
-      'ইনস্টলযোগ্য PWA হিসেবে চলে',
+      'ম্যাপ ও তালিকায় কাছের মসজিদ, খোঁজার দূরত্ব নিজে ঠিক করা যায়',
+      'পরবর্তী জামাতের কাউন্টডাউন ও কাছের মসজিদে হাঁটার পথ',
+      'জামাতের সময় যোগ, হালনাগাদ বা নিশ্চিত করুন, কিংবা সমস্যা জানান',
+      'সংরক্ষিত সময় না থাকলে হিসাব করা আজানের সময়',
+      'বুকমার্ক ও নামাজের রিমাইন্ডার',
+      'প্রিন্টযোগ্য সাপ্তাহিক ও মাসিক সময়সূচি',
+      'মসজিদের লাইভ সময়ের লিংকসহ QR কোড কার্ড',
+      'মসজিদের ভেতরের স্ক্রিনের জন্য ফুল-স্ক্রিন ডিসপ্লে মোড',
+      'এলাকাভিত্তিক মসজিদ ডিরেক্টরি',
+      'ইংরেজি ও বাংলা, লাইট, ডার্ক ও সিস্টেম থিমসহ',
+      'ইনস্টলযোগ্য অ্যাপ, অফলাইনেও খোলে',
     ],
     dataTitle: 'তথ্যের উৎস',
-    data: 'মসজিদের অবস্থান ও তথ্য আসে **Google Places API** থেকে। হিসাব করা নামাজের সময় আসে **Aladhan Prayer Times API** থেকে।',
+    data: 'মসজিদের অবস্থান ও তথ্য আসে **Google Places API** থেকে। জামাতের (ইকামতের) সময় কমিউনিটি যোগ ও যাচাই করে। কোনো মসজিদের সংরক্ষিত সময় না থাকলে **AlAdhan Prayer Times API** থেকে হিসাব করা আজানের সময় দেখানো হয়।',
     legalTitle: 'আইনি তথ্য ও সহায়তা',
     privacy: 'গোপনীয়তা নীতি',
     terms: 'ব্যবহারের শর্তাবলি',
@@ -399,20 +429,26 @@ const bn: PageContent = {
       'আপনার অবদান অ্যাপটি চালু রাখতে ও উন্নত করতে সাহায্য করে। আল্লাহ আপনার উদারতার উত্তম প্রতিদান দিন।',
     heading: 'মসজিদের নামাজের সময়কে সহায়তা করুন',
     intro:
-      'অ্যাপটি সবার জন্য বিনামূল্যে। কাজে লাগলে সার্ভার খরচ, API ফি ও চলমান উন্নয়নে সাহায্য করতে অবদান রাখতে পারেন।',
-    whyTitle: 'কেন অবদান রাখবেন?',
+      'অ্যাপটি সবার জন্য বিনামূল্যে, কোনো বিজ্ঞাপন নেই, অ্যাকাউন্টও লাগে না। কাজে লাগলে আপনার অবদান এটিকে চালু রাখতে ও আরও উন্নত করতে সাহায্য করবে।',
+    whyTitle: 'আপনার অবদান যেখানে যায়',
     why: [
-      'কমিউনিটির জন্য অ্যাপটি বিনামূল্যে ও বিজ্ঞাপনমুক্ত রাখতে',
-      'Google Places ও নামাজের সময়ের API খরচ মেটাতে',
-      'নতুন ফিচার ও উন্নয়নে',
-      'রক্ষণাবেক্ষণ ও বাগ ঠিক করতে',
+      'Google Maps ও Places API ব্যবহারের খরচ',
+      'হোস্টিং ও ডাটাবেসের খরচ',
+      'নতুন ফিচার ও উন্নয়ন',
+      'রক্ষণাবেক্ষণ ও বাগ ঠিক করা',
     ],
-    payTitle: 'পেমেন্টের মাধ্যমে অবদান',
+    payTitle: 'অবদান রাখুন',
     payBody:
-      'প্রজেক্টকে সহায়তা করতে MPT Life প্রিমিয়াম সাবস্ক্রিপশন কিনুন। পেমেন্ট নিরাপদে {processor}-এর মাধ্যমে হয়।',
-    contribute: 'অবদান রাখুন — {amount}',
+      'আপনার অবদান সরাসরি প্রজেক্টকে সহায়তা করে। পেমেন্ট নিরাপদে {processor}-এর মাধ্যমে হয়।',
+    contribute: '{amount} অবদান রাখুন',
     redirect: 'আপনাকে একটি নিরাপদ চেকআউট পেজে নিয়ে যাওয়া হবে।',
     otherTitle: 'অন্যভাবে সাহায্য করুন',
+    other: [
+      'আপনার এলাকার মসজিদের জামাতের সময় যোগ বা হালনাগাদ করুন',
+      'সঠিক সময় নিশ্চিত করুন, অথবা কোনো সমস্যা জানান',
+      'মসজিদের নোটিশ বোর্ডের জন্য QR কোড কার্ড বা সময়সূচি প্রিন্ট করুন',
+      'পরিবার, বন্ধু ও মসজিদ কমিটির সাথে অ্যাপটি শেয়ার করুন',
+    ],
     emailFeedback: 'ইমেইলে মতামত জানান',
     github: 'GitHub-এ অবদান রাখুন',
     footnote: 'অবদান স্বেচ্ছামূলক এবং এতে অ্যাপের কোনো ফিচার ব্যবহারে প্রভাব পড়ে না।',

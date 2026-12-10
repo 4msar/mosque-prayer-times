@@ -3,10 +3,11 @@ import { getMosque, saveMosqueTimes } from './firebase';
 import { isValidPlaceId, mergeTimes, parseUpdateRequest } from './validate';
 
 const MAX_BODY_BYTES = 8 * 1024;
+const CACHE_SECONDS = 60;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
 };
@@ -20,22 +21,78 @@ const json = (status: number, body: unknown, extra: HeadersInit = {}) =>
 export const error = (status: number, message: string, extra?: HeadersInit) =>
   json(status, { error: message }, extra);
 
-export async function handleMosqueUpdate(
+const clientIp = (request: Request) => request.headers.get('CF-Connecting-IP') ?? 'unknown';
+
+const cacheKey = (request: Request, placeId: string) =>
+  new Request(new URL(`/api/mosque/${encodeURIComponent(placeId)}`, request.url));
+
+const toIso = (value: unknown) =>
+  value && typeof (value as { toDate?: unknown }).toDate === 'function'
+    ? (value as { toDate: () => Date }).toDate().toISOString()
+    : null;
+
+export async function handleMosque(
   request: Request,
   env: Env,
+  ctx: ExecutionContext,
   placeId: string
 ): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { headers: CORS_HEADERS });
-  if (request.method !== 'POST') return error(405, 'Method not allowed', { Allow: 'POST' });
-
   if (!isValidPlaceId(placeId)) return error(400, 'Invalid mosque id');
 
+  if (request.method === 'GET') return getMosqueTimes(request, env, ctx, placeId);
+  if (request.method === 'POST') return updateMosqueTimes(request, env, ctx, placeId);
+  return error(405, 'Method not allowed', { Allow: 'GET, POST' });
+}
+
+async function getMosqueTimes(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  placeId: string
+): Promise<Response> {
+  const cache = caches.default;
+  const key = cacheKey(request, placeId);
+  const cached = await cache.match(key);
+  if (cached) return cached;
+
+  const { success } = await env.READ_LIMITER.limit({ key: clientIp(request) });
+  if (!success) return error(429, 'Too many requests', { 'Retry-After': '60' });
+
+  const mosque = await getMosque(env, placeId);
+  if (!mosque) return error(404, 'Mosque not found');
+
+  const response = json(
+    200,
+    {
+      placeId,
+      name: mosque.name ?? '',
+      address: mosque.address ?? '',
+      latitude: mosque.latitude ?? null,
+      longitude: mosque.longitude ?? null,
+      prayerTimes: mosque.prayerTimes ?? null,
+      adhanTimes: mosque.adhanTimes ?? null,
+      lastUpdated: toIso(mosque.lastUpdated),
+      confirmCount: mosque.confirmCount ?? 0,
+      lastConfirmedAt: toIso(mosque.lastConfirmedAt),
+    },
+    { 'Cache-Control': `public, max-age=${CACHE_SECONDS}` }
+  );
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
+async function updateMosqueTimes(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  placeId: string
+): Promise<Response> {
   if (!request.headers.get('Content-Type')?.includes('application/json')) {
     return error(415, 'Content-Type must be application/json');
   }
 
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const { success } = await env.RATE_LIMITER.limit({ key: ip });
+  const { success } = await env.WRITE_LIMITER.limit({ key: clientIp(request) });
   if (!success) return error(429, 'Too many requests', { 'Retry-After': '60' });
 
   const raw = await request.text();
@@ -67,6 +124,7 @@ export async function handleMosqueUpdate(
     }
     throw err;
   }
+  ctx.waitUntil(caches.default.delete(cacheKey(request, placeId)));
 
   return json(200, { ok: true, placeId, prayerTimes, adhanTimes });
 }

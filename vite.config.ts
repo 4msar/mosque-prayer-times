@@ -49,6 +49,7 @@ export default defineConfig({
           /^\/sw-notifications\.js$/,
           /^\/sitemap\.xml$/,
           /^\/robots\.txt$/,
+          /^\/api\//,
         ],
         cleanupOutdatedCaches: true,
         runtimeCaching: [

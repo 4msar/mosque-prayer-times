@@ -38,12 +38,11 @@ export function MosqueDetailsContent({ placeId, ...initialDetails }: MosqueDetai
   const { t, date: localDate } = useI18n();
   const [isEditing, setIsEditing] = useState(false);
 
-  const mosqueCoords = mosqueDetails
-    ? {
-        latitude: mosqueDetails.location?.lat() ?? 0,
-        longitude: mosqueDetails.location?.lng() ?? 0,
-      }
-    : undefined;
+  const mosqueCoords = mosqueDetails?.location
+    ? { latitude: mosqueDetails.location.lat(), longitude: mosqueDetails.location.lng() }
+    : prayerDetails
+      ? { latitude: prayerDetails.latitude, longitude: prayerDetails.longitude }
+      : undefined;
 
   const { data: aladhanTimes, isLoading: aladhanLoading } = useAladhanPrayerTimes(
     aladhan.enabled ? mosqueCoords : undefined

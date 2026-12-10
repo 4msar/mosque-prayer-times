@@ -193,6 +193,7 @@ export const en = {
   'nearby.resizeSheet': 'Resize nearby mosques sheet',
   'nearby.collapse': 'Collapse list',
   'nearby.expand': 'Expand list',
+  'offline.banner': 'You are offline. Showing saved data where available.',
   'map.offlineTitle': 'You are offline',
   'map.offlineLine1': 'Map requires an internet connection.',
   'map.offlineLine2': 'Please reconnect to view nearby mosques.',

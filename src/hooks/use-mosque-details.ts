@@ -1,5 +1,6 @@
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import useSWR from 'swr';
+import { useOnlineStatus } from './use-online-status';
 
 const getMosqueDetails = async (placesLib: google.maps.PlacesLibrary, placeId: string) => {
   const service = new placesLib.Place({ id: placeId });
@@ -31,16 +32,17 @@ export const MOSQUE_DETAILS_KEY = (placeId: string) => ['mosque-details', placeI
 
 export const useMosqueDetails = (placeId: string | null) => {
   const placesLib = useMapsLibrary('places');
+  const isOnline = useOnlineStatus();
 
   const { data, error, isLoading } = useSWR(
     placesLib && placeId ? MOSQUE_DETAILS_KEY(placeId) : null,
     ([, id]) => getMosqueDetails(placesLib!, id),
-    { revalidateOnFocus: false }
+    { revalidateOnFocus: false, dedupingInterval: 30 * 60 * 1000 }
   );
 
   return {
     data: data ?? null,
-    loading: Boolean(placeId) && (!placesLib || isLoading),
+    loading: Boolean(placeId) && isOnline && (!placesLib || isLoading),
     error: error as Error | undefined,
   };
 };

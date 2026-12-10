@@ -192,6 +192,7 @@ export const bn: Record<TranslationKey, string> = {
   'nearby.resizeSheet': 'কাছের মসজিদের তালিকার আকার বদলান',
   'nearby.collapse': 'তালিকা ছোট করুন',
   'nearby.expand': 'তালিকা বড় করুন',
+  'offline.banner': 'আপনি অফলাইনে আছেন। যেখানে সম্ভব সংরক্ষিত তথ্য দেখানো হচ্ছে।',
   'map.offlineTitle': 'আপনি অফলাইনে আছেন',
   'map.offlineLine1': 'ম্যাপ দেখতে ইন্টারনেট সংযোগ দরকার।',
   'map.offlineLine2': 'কাছের মসজিদ দেখতে আবার সংযুক্ত হন।',

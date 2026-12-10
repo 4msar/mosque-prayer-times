@@ -36,3 +36,7 @@ yarn-error.*
 
 # PWA
 dev-dist/
+
+# wrangler
+.dev.vars
+.wrangler/

@@ -58,13 +58,15 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ## Scripts
 
-| Command        | Description                        |
-| -------------- | ---------------------------------- |
-| `yarn dev`     | Start the development server       |
-| `yarn build`   | Typecheck and build for production |
-| `yarn preview` | Preview the production build       |
-| `yarn lint`    | Run ESLint                         |
-| `yarn format`  | Format with Prettier               |
+| Command               | Description                                                |
+| --------------------- | ---------------------------------------------------------- |
+| `yarn dev`            | Start the development server                               |
+| `yarn build`          | Typecheck and build for production                         |
+| `yarn preview`        | Preview the production build                               |
+| `yarn lint`           | Run ESLint                                                 |
+| `yarn format`         | Format with Prettier                                       |
+| `yarn preview:worker` | Build and run the site and API in the local Worker runtime |
+| `yarn deploy`         | Build and deploy the site and API to Cloudflare Workers    |
 
 ## Routes
 
@@ -92,6 +94,7 @@ src/
   i18n/         en.ts, bn.ts strings and pages.ts long-form copy
   lib/          helpers (dayjs, geo, QR card rendering, schedules)
 public/         static assets, og-image.png, sitemap.xml, robots.txt
+worker/         Cloudflare Worker: serves dist/ and the /api/* update API
 ```
 
 ## Prayer times model
@@ -138,6 +141,27 @@ firebase deploy --only firestore:rules
 ```
 
 Bulk imports via `src/services/import-mosques.ts` do not satisfy these rules; run them against the emulator or with the Admin SDK.
+
+## Update API
+
+The site deploys as one Cloudflare Worker ([`wrangler.jsonc`](wrangler.jsonc)). Requests to `/api/*` run the code in [`worker/`](worker); everything else is served from `dist/`.
+
+`POST /api/mosque/{placeId}` updates jama'ah (iqamah) times. It needs no authentication: the Worker signs in anonymously with the same Firebase web config as the app, so every write is checked by `firestore.rules` and appends a revision, exactly like an edit in the app.
+
+```bash
+curl -X POST https://mpt.life/api/mosque/<placeId> \
+  -H 'Content-Type: application/json' \
+  -d '{"prayerTimes":{"fajr":"5:30 AM","dhuhr":"1:15 PM","asr":"4:45 PM","maghrib":"6:10 PM","isha":"8:00 PM","jummah":"1:30 PM"},"adhanTimes":{"fajr":"5:10 AM"}}'
+```
+
+- **Partial updates:** send only the times you want to change, for example `{"prayerTimes":{"fajr":"5:30 AM"}}`. Every time you leave out keeps its saved value, for both `prayerTimes` and `adhanTimes`; send `"jummah": ""` to clear Jumu'ah. If the mosque has no saved value for one of the five daily prayers, that prayer must be included. Each IP gets 10 requests per minute.
+- **Responses:** `200` ok, `400` invalid body, `404` unknown mosque, `415` wrong content type, `422` rejected by Firestore rules, `429` rate limited.
+
+The Worker reads the `VITE_FIREBASE_*` values at runtime. Locally, `yarn preview:worker` picks them up from `.env`. In production, add them under the Worker's **Settings → Variables and Secrets** in the Cloudflare dashboard (`keep_vars` in `wrangler.jsonc` keeps them across deploys), or upload them with:
+
+```bash
+npx wrangler secret bulk .env
+```
 
 ## Install as an app
 

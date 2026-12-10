@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mpt-dev", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5190", "--strictPort"], "port": 5190 }
+  ]
+}

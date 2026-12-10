@@ -71,6 +71,9 @@ export const bn: Record<TranslationKey, string> = {
   'reminders.notificationBody': 'ইকামত {time}',
   'reminders.test': 'পরীক্ষামূলক নোটিফিকেশন পাঠান',
   'reminders.testBody': 'রিমাইন্ডার কাজ করছে।',
+  'reminders.testSent':
+    'পরীক্ষামূলক নোটিফিকেশন পাঠানো হয়েছে। দেখা না গেলে ডিভাইসের নোটিফিকেশন সেটিংস ও ফোকাস / ডু নট ডিস্টার্ব দেখুন।',
+  'reminders.testFailed': 'পরীক্ষামূলক নোটিফিকেশন দেখানো যায়নি।',
 
   'bookmarks.title': 'বুকমার্ক করা মসজিদ',
   'bookmarks.emptyTitle': 'এখনও কোনো বুকমার্ক নেই',

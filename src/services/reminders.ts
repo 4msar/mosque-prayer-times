@@ -16,7 +16,24 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   return Notification.requestPermission();
 }
 
-export async function showNotification(title: string, options: NotificationOptions & { url?: string }) {
+async function activeRegistration(): Promise<ServiceWorkerRegistration | undefined> {
+  if (!('serviceWorker' in navigator)) return undefined;
+  const registration = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+  if (!registration) return undefined;
+  if (registration.active) return registration;
+  const timeout = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000));
+  return Promise.race([navigator.serviceWorker.ready, timeout]);
+}
+
+export async function showNotification(
+  title: string,
+  options: NotificationOptions & { url?: string }
+) {
+  if (!notificationsSupported() || Notification.permission !== 'granted') {
+    throw new Error(
+      `Notification permission is ${notificationsSupported() ? Notification.permission : 'unsupported'}`
+    );
+  }
   const { url, ...rest } = options;
   const payload: NotificationOptions = {
     icon: '/icons/icon-192x192.png',
@@ -24,7 +41,7 @@ export async function showNotification(title: string, options: NotificationOptio
     ...rest,
     data: { url: url ?? '/' },
   };
-  const registration = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
+  const registration = await activeRegistration();
   if (registration) {
     await registration.showNotification(title, payload);
     return;
@@ -48,7 +65,9 @@ export function upcomingReminders(
   now: Date = new Date()
 ): UpcomingReminder[] {
   const today = dayjs(now);
-  const keys = DAILY.map((k) => (k === 'dhuhr' && today.day() === 5 && times.jummah ? 'jummah' : k));
+  const keys = DAILY.map((k) =>
+    k === 'dhuhr' && today.day() === 5 && times.jummah ? 'jummah' : k
+  );
 
   return keys.flatMap((key) => {
     const parsed = dayjs(times[key], TIME_FORMATS, true);

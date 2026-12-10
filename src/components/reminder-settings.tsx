@@ -42,10 +42,24 @@ export function ReminderSettings() {
     else toast.error(t('reminders.denied'));
   };
 
-  const handleTest = () =>
-    showNotification(t('app.name'), { body: t('reminders.testBody'), tag: 'mpt-test' }).catch(() =>
-      toast.error(t('reminders.unsupported'))
-    );
+  const handleTest = async () => {
+    const current = supported ? Notification.permission : 'unsupported';
+    setPermission(current);
+    if (current !== 'granted') {
+      toast.error(current === 'unsupported' ? t('reminders.unsupported') : t('reminders.denied'));
+      return;
+    }
+    try {
+      await showNotification(t('app.name'), {
+        body: t('reminders.testBody'),
+        tag: `mpt-test-${Date.now()}`,
+      });
+      toast.success(t('reminders.testSent'));
+    } catch (err) {
+      console.error('Test notification failed:', err);
+      toast.error(t('reminders.testFailed'));
+    }
+  };
 
   const warning = !supported
     ? t('reminders.unsupported')
@@ -75,7 +89,9 @@ export function ReminderSettings() {
       >
         <SettingsRow
           label={t('reminders.enable')}
-          hint={myMosque ? t('reminders.myMosque', { name: myMosque.name }) : t('reminders.enableHint')}
+          hint={
+            myMosque ? t('reminders.myMosque', { name: myMosque.name }) : t('reminders.enableHint')
+          }
           htmlFor="reminders-enabled"
         >
           <Switch

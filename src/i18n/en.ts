@@ -71,6 +71,9 @@ export const en = {
   'reminders.notificationBody': 'Iqamah at {time}',
   'reminders.test': 'Send test notification',
   'reminders.testBody': 'Reminders are working.',
+  'reminders.testSent':
+    "Test notification sent. If it didn't appear, check your system notification settings and Focus / Do Not Disturb.",
+  'reminders.testFailed': 'Could not show the test notification.',
 
   'bookmarks.title': 'Bookmarked Mosques',
   'bookmarks.emptyTitle': 'No bookmarks yet',
